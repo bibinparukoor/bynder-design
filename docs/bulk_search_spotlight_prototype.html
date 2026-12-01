@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bulk search in Spotlight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Tokens read from the Figma frames */
+:root{
+  --navy:#031026; --text:#212c40; --text-2:#4f5867; --placeholder:#8b919b;
+  --primary:#126dfe; --surface:#fff; --surface-2:#f8f8f9; --page:#f3f3f4;
+  --line:rgba(3,16,38,.16); --chip:rgba(3,16,38,.05); --hover:rgba(3,16,38,.05);
+  --r-sm:6px; --r-lg:16px; --pill:9999px;
+  --shadow-pop:0 2px 8px rgba(3,16,38,.15),0 0 0 1px rgba(3,16,38,.10);
+  --shadow-card:0 1px 4px rgba(3,16,38,.10),0 0 1px rgba(3,16,38,.10);
+  --ai:#6e56cf;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--text);background:#fff}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+svg{display:block;flex:none}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic-s{width:16px;height:16px}
+
+/* ---------- demo bar ---------- */
+.demo{position:fixed;left:0;right:0;bottom:0;z-index:100;background:var(--navy);color:#fff;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 24px;font-size:13px}
+.demo b{font-weight:600}
+.demo button{background:rgba(255,255,255,.12);border-radius:var(--r-sm);padding:6px 10px;color:#fff}
+.demo button:hover{background:rgba(255,255,255,.22)}
+.demo .sp{flex:1}
+.demo .hint{opacity:.7}
+
+/* ---------- asset bank ---------- */
+.app{padding-bottom:70px;min-height:100vh}
+.header{background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.10),0 2px 6px rgba(0,34,51,.15);position:relative}
+.top{height:64px;display:flex;align-items:center;justify-content:center;position:relative;padding:0 48px}
+.searchbar{width:min(600px,calc(100% - 440px));min-width:300px;height:40px;border:1px solid var(--line);border-radius:var(--r-sm);display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--placeholder);cursor:text;background:#fff;overflow:hidden}
+.searchbar:hover{border-color:var(--navy)}
+.top .right{position:absolute;right:48px;display:flex;align-items:center;gap:16px;color:var(--text-2)}
+.avatar{width:40px;height:40px;border-radius:50%;background:#e1e3e6;display:grid;place-items:center;font-weight:500;color:var(--text)}
+.nav{height:60px;display:flex;align-items:center;padding:0 48px;gap:4px;color:var(--text-2);font-size:16px}
+.logo{font-weight:600;font-size:26px;letter-spacing:-.5px;color:var(--primary);margin-right:12px;display:flex;align-items:center;gap:6px}
+.nav .item{padding:8px 12px;border-radius:var(--r-sm)}
+.nav .item.on{background:var(--hover);color:var(--text)}
+.nav .sp{flex:1}
+.btn-primary{background:var(--primary);color:#fff;height:40px;padding:0 16px;border-radius:var(--r-sm);display:flex;align-items:center;gap:8px;font-size:16px}
+.filters{height:52px;display:flex;align-items:center;padding:0 48px;gap:0;color:var(--text-2)}
+.fbtn{height:32px;padding:0 12px;display:flex;align-items:center;gap:6px;border-radius:var(--r-sm)}
+.fbtn:hover{background:var(--hover)}
+.filters .sp{flex:1}
+.applied{height:48px;display:none;align-items:center;padding:0 48px;gap:8px;background:#fff;border-top:1px solid rgba(3,16,38,.06)}
+.applied.show{display:flex}
+.chip{height:32px;border-radius:var(--pill);background:var(--chip);color:var(--text);display:inline-flex;align-items:center;gap:6px;padding:0 12px;white-space:nowrap}
+.chip button{display:grid;place-items:center;color:var(--text-2)}
+.chip.ghost{background:transparent;color:var(--text-2)}
+.chip.ghost:hover{background:var(--hover)}
+.toolbar{height:80px;display:flex;align-items:center;padding:0 48px;gap:12px}
+.count{display:flex;border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden;height:32px}
+.count .n{background:var(--primary);color:#fff;padding:0 10px;display:grid;place-items:center}
+.count .t{padding:0 12px;display:flex;align-items:center;gap:6px;background:rgba(3,16,38,.03)}
+.sbtn{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:rgba(3,16,38,.03);display:flex;align-items:center;gap:6px}
+.toolbar .sp{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,248px);gap:16px;justify-content:center;padding:0 48px 40px;max-width:1280px;margin:0 auto}
+.card{width:248px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;box-shadow:var(--shadow-card);overflow:hidden}
+.card .img{height:160px;position:relative}
+.card .tag{position:absolute;right:8px;bottom:8px;background:rgba(3,16,38,.7);color:#fff;font-size:12px;padding:0 8px;border-radius:4px}
+.card .meta{padding:12px 16px}
+.card .meta .a{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .meta .b{color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{grid-column:1/-1;text-align:center;color:var(--text-2);padding:60px 0}
+
+/* ---------- spotlight ---------- */
+.backdrop{position:fixed;inset:0;background:rgba(3,16,38,.4);z-index:50;display:none}
+.backdrop.open{display:block}
+.spot{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:640px;max-width:calc(100vw - 24px);background:#fff;border-radius:var(--r-lg);box-shadow:var(--shadow-pop);z-index:60;display:none;overflow:visible}
+.spot.open{display:block}
+.spot .in{height:52px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid transparent}
+.spot .in .field{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.spot input{border:0;outline:0;font:inherit;font-size:16px;flex:1;min-width:60px;background:none;color:var(--text)}
+.spot input::placeholder{color:var(--placeholder)}
+.ai{height:32px;border-radius:var(--pill);background:rgba(110,86,207,.12);color:var(--ai);display:flex;align-items:center;gap:6px;padding:0 10px 0 8px}
+.imgbtn{color:var(--text-2);width:24px;height:24px}
+.row2{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line);position:relative}
+.row2 .chips{display:flex;gap:10px}
+.chip.cat{color:var(--text-2)}
+.chip.cat.off{opacity:.55}
+.matchbtn{height:32px;display:flex;align-items:center;gap:6px;color:var(--text-2);padding:0 8px;border-radius:var(--r-sm)}
+.matchbtn:hover{background:var(--hover)}
+.menu{position:absolute;right:16px;top:48px;background:#fff;border-radius:12px;box-shadow:var(--shadow-pop);padding:8px 0;min-width:240px;z-index:70;display:none}
+.menu.open{display:block}
+.menu .h{padding:6px 16px;color:var(--text-2);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.menu button{width:100%;display:flex;align-items:center;gap:8px;padding:10px 16px;text-align:left}
+.menu button:hover{background:var(--hover)}
+.menu .ck{width:20px;color:var(--primary)}
+.menu small{color:var(--text-2);display:block}
+.sec{padding:16px 16px 4px;color:var(--text-2);font-weight:500}
+.li{display:flex;gap:12px;align-items:flex-start;padding:10px 16px;color:var(--text)}
+.li.click{cursor:pointer}.li.click:hover{background:var(--hover)}
+.li .t1{font-size:16px}
+.li .t2{color:var(--text-2)}
+.li svg{margin-top:0;color:var(--text)}
+.cta{display:flex;justify-content:flex-end;padding:12px 16px}
+.cta .btn-primary{height:32px;font-size:14px}
+.foot{height:48px;background:var(--surface-2);border-radius:0 0 var(--r-lg) var(--r-lg);display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:var(--text-2)}
+.keys{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--placeholder)}
+.key{min-width:24px;height:24px;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:#fff;display:grid;place-items:center;color:var(--text-2)}
+.recents{padding-bottom:8px}
+
+/* ---------- popover + toast ---------- */
+.pop{position:fixed;z-index:40;background:#fff;border-radius:12px;box-shadow:var(--shadow-pop);width:400px;padding:4px 8px;display:none}
+.pop.open{display:block}
+.pop .h{padding:10px 8px 6px;font-weight:500;color:var(--text-2)}
+.pop .id{padding:8px;font-size:15px;letter-spacing:.2px;font-variant-numeric:tabular-nums;word-break:break-all}
+.pop .acts{display:flex;gap:8px;padding:10px 8px}
+.pop .acts button{height:32px;padding:0 12px;border-radius:var(--r-sm);color:var(--text-2)}
+.pop .acts button.sec2{border:1px solid var(--line);background:rgba(3,16,38,.03);color:var(--text)}
+.pop .acts button:hover{background:var(--hover)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:var(--r-sm);z-index:200;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+<defs>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-xc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+  <symbol id="i-hist" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.5h4.5M12 8v4.5l3 1.5"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1.1.9-1.1 1.8M12 16.5h.01"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m5 18 5-5 3 3 2-2 4 4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10 21h4"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V5m-5 5 5-5 5 5M5 19h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></symbol>
+</defs>
+</svg>
+
+<div class="app" id="app">
+  <div class="header">
+    <div class="top">
+      <div class="searchbar" id="openSearch" tabindex="0" role="button" aria-label="Open search">
+        <svg class="ic"><use href="#i-search"/></svg>
+        <span id="barLabel" style="display:flex;align-items:center;gap:8px;flex:1;min-width:0"></span>
+      </div>
+      <div class="right"><svg class="ic"><use href="#i-bell"/></svg><div class="avatar">B</div><span>Bibin Thomas</span></div>
+    </div>
+    <div class="nav">
+      <div class="logo">bynder</div>
+      <div class="item">Home</div><div class="item on">Assets</div><div class="item">Collections</div><div class="item">Guidelines</div><div class="item">Studio</div><div class="item">Workflow</div>
+      <div class="sp"></div>
+      <button class="btn-primary"><svg class="ic"><use href="#i-up"/></svg>Upload media</button>
+    </div>
+    <div class="filters">
+      <button class="fbtn">Smart filter <svg class="ic ic-s"><use href="#i-chev"/></svg></button>
+      <button class="fbtn">Smart filter <svg class="ic ic-s"><use href="#i-chev"/></svg></button>
+      <button class="fbtn">Advanced <svg class="ic ic-s"><use href="#i-chev"/></svg></button>
+      <button class="fbtn">Color <svg class="ic ic-s"><use href="#i-chev"/></svg></button>
+      <button class="fbtn">Tags <svg class="ic ic-s"><use href="#i-chev"/></svg></button>
+      <div class="sp"></div>
+      <button class="fbtn"><svg class="ic"><use href="#i-filter"/></svg>Saved filters <svg class="ic ic-s"><use href="#i-chev"/></svg></button>
+    </div>
+    <div class="applied" id="applied"></div>
+  </div>
+  <div class="toolbar">
+    <div class="count"><div class="n" id="selN">0</div><div class="t"><span id="countT"></span><svg class="ic ic-s"><use href="#i-chev"/></svg></div></div>
+    <div class="sbtn">Order by date added <svg class="ic ic-s"><use href="#i-chev"/></svg></div>
+    <div class="sp"></div>
+    <div class="sbtn" style="padding:0 6px"><svg class="ic"><use href="#i-grid"/></svg></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<div class="spot" id="spot" role="dialog" aria-label="Spotlight search">
+  <div class="in">
+    <svg class="ic"><use href="#i-search"/></svg>
+    <div class="field" id="field"></div>
+    <button class="ai" id="aiBtn" title="AI Search"><svg class="ic ic-s"><use href="#i-spark"/></svg>AI Search<svg class="ic ic-s"><use href="#i-chev"/></svg></button>
+    <button class="imgbtn" title="Search by image"><svg class="ic"><use href="#i-img"/></svg></button>
+  </div>
+  <div class="row2">
+    <div class="chips">
+      <span class="chip cat"><svg class="ic ic-s"><use href="#i-img"/></svg>Assets</span>
+      <span class="chip cat off">Collections</span>
+      <span class="chip cat off">Guidelines</span>
+    </div>
+    <button class="matchbtn" id="matchBtn"><span id="matchLabel">Search in</span><svg class="ic ic-s"><use href="#i-chev"/></svg></button>
+    <div class="menu" id="matchMenu"></div>
+  </div>
+  <div id="spotBody"></div>
+  <div class="foot">
+    <button style="display:flex;align-items:center;gap:8px"><svg class="ic"><use href="#i-help"/></svg>Help</button>
+    <div class="keys"><span class="key">/</span>Search <span class="key">↑</span><span class="key">↓</span>Navigate <span class="key">↵</span>Select <span class="key">esc</span>Close</div>
+  </div>
+</div>
+
+<div class="pop" id="pop"></div>
+<div class="toast" id="toast"></div>
+
+<div class="demo">
+  <b>Bulk search demo</b>
+  <span class="hint">Open search (/), then paste a list with Cmd+V, or use a sample:</span>
+  <button data-sample="ids">Bynder IDs (126 lines)</button>
+  <button data-sample="names">File names (30)</button>
+  <button data-sample="uuids">UUIDs (legacy DAM, 20)</button>
+  <span class="sp"></span>
+  <button id="reset">Reset</button>
+</div>
+
+<script>
+/* ---------- mock data ---------- */
+let seed = 7;
+const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+const hex = n => Array.from({length:n}, () => '0123456789ABCDEF'[Math.floor(rnd()*16)]).join('');
+const CATS = ['Hero','Detail','Lifestyle','Packshot','Banner','Campaign'];
+const ASSETS = Array.from({length:200}, (_, i) => {
+  const id = `${hex(8)}-${hex(4)}-${hex(4)}-${hex(16)}`;                       // Bynder media ID (ColdFusion format)
+  const uuid = `${hex(8)}-${hex(4)}-4${hex(3)}-8${hex(3)}-${hex(12)}`.toLowerCase(); // legacy DAM ID (text metaproperty)
+  return {id, uuid, name:`EL_${CATS[i%6]}_${String(1000+i)}.jpg`, hue:(i*37)%360};
+});
+const MISSING_IDS = ['E6329151-EDC5-410E-B80F4256D71F2E8D','A91C0B77-42D6-4F2E-9A3E1B5C80D4F6A2','3F7E2D18-B6A9-4C05-A1D2E9B47C60F8E3','C04A9E52-D1B7-438F-96E0A2B5D8317C4F','7B2D6F90-E3A1-485C-B4F7D09E21A65C83','D58E1A37-C9F2-406B-A0B3E7F41D92C6A5'];
+const SAMPLES = {
+  ids(){ const a = ASSETS.slice(0,118).map(x=>x.id).concat(MISSING_IDS); a.splice(40,0,a[3]); a.splice(90,0,a[10]); return a.join('\n'); },
+  names(){ return ASSETS.slice(20,47).map(x=>x.name).concat(['EL_Hero_9001.jpg','EL_Hero_9002.jpg','EL_Banner_9003.jpg']).join('\n'); },
+  uuids(){ return ASSETS.slice(60,78).map(x=>x.uuid).concat(['00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002']).join('\n'); }
+};
+
+/* ---------- parsing ---------- */
+const FIELDS = {
+  id:   {label:'Bynder ID',       sub:'The asset’s media ID',                         norm:v=>v.replace(/-/g,'').toLowerCase(), get:a=>a.id.replace(/-/g,'').toLowerCase()},
+  name: {label:'Basic file name', sub:'Text metaproperty',                                  norm:v=>v.toLowerCase(),                  get:a=>a.name.toLowerCase()},
+  uuid: {label:'UUID',            sub:'legacy DAM ID, text metaproperty enabled by admin', norm:v=>v.toLowerCase(),                  get:a=>a.uuid}
+};
+const RE = {
+  id:   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{16}$|^[0-9a-f]{32}$/i,
+  uuid: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+  name: /\.[a-z0-9]{2,5}$|_/i
+};
+function tokenize(text){ return text.split(/[\s,;]+/).map(s=>s.replace(/^["']|["']$/g,'')).filter(Boolean); }
+function detect(tokens){
+  const score = {id:0,name:0,uuid:0};
+  tokens.forEach(t=>{ if(RE.id.test(t)) score.id++; else if(RE.uuid.test(t)) score.uuid++; else if(RE.name.test(t)) score.name++; });
+  const best = Object.entries(score).sort((a,b)=>b[1]-a[1])[0];
+  return best[1] ? best[0] : 'id';
+}
+function run(){
+  const f = FIELDS[S.field], seen = new Set(), uniq = [];
+  S.tokens.forEach(t=>{ const k=f.norm(t); if(!seen.has(k)){ seen.add(k); uniq.push(t); } });
+  const idx = new Map(ASSETS.map(a=>[f.get(a), a]));
+  const found = [], missing = [];
+  uniq.forEach(t=>{ const a = idx.get(f.norm(t)); a ? found.push(a) : missing.push(t); });
+  return {uniq, found, missing, dupes:S.tokens.length-uniq.length};
+}
+
+/* ---------- state ---------- */
+const S = {open:false, tokens:[], field:'id', applied:false, menu:false};
+const $ = id => document.getElementById(id);
+const ic = (n,c='') => `<svg class="ic ${c}"><use href="#i-${n}"/></svg>`;
+const RECENTS = ['summer campaign','packshots 2026','EMEA banners','lookbook','logo'];
+const bulk = () => S.tokens.length > 1;
+
+/* ---------- render: spotlight ---------- */
+function renderSpot(){
+  const f = $('field'), body = $('spotBody');
+  const r = bulk() ? run() : null;
+  if (bulk()){
+    f.innerHTML = `<span class="chip">Bulk search · ${r.uniq.length} values<button id="clearBulk" aria-label="Clear bulk list">${ic('x','ic-s')}</button></span><input id="inp" placeholder="Paste more values, or press Enter" autocomplete="off">`;
+    $('clearBulk').onclick = e => { e.stopPropagation(); clearBulk(); renderSpot(); $('inp').focus(); };
+  } else {
+    f.innerHTML = `<input id="inp" placeholder="Describe what you're looking for..." autocomplete="off">`;
+  }
+  $('matchLabel').textContent = bulk() ? `Match on: ${FIELDS[S.field].label}` : 'Search in';
+  $('aiBtn').style.opacity = 1;
+  if (bulk()){
+    const dup = r.dupes ? ` ${r.dupes} duplicate${r.dupes>1?'s':''} removed.` : '';
+    body.innerHTML = `
+      <div class="sec">Bulk search summary</div>
+      <div class="li">${ic('search')}<div><div class="t1">${r.found.length} assets found</div><div class="t2">Exact match on ${FIELDS[S.field].label}</div></div></div>
+      <div class="li ${r.missing.length?'click':''}" id="rowMissing">${ic('xc')}<div><div class="t1">${r.missing.length} values not found</div><div class="t2">${r.missing.length?'View and copy the list':'Every value matched'}</div></div></div>
+      <div class="li">${ic('list')}<div><div class="t1">${r.uniq.length} values detected</div><div class="t2">Matching on ${FIELDS[S.field].label}. Change in Match on.${dup}</div></div></div>
+      <div class="cta"><button class="btn-primary" id="viewAll">View all ${r.found.length} results</button></div>`;
+    $('viewAll').onclick = apply;
+    if (r.missing.length) $('rowMissing').onclick = () => { apply(); setTimeout(()=>openPop($('btnMissing')),0); };
+  } else {
+    body.innerHTML = `<div class="sec">Recent searches</div><div class="recents">${RECENTS.map(t=>`<div class="li click">${ic('hist')}<div class="t1">${t}</div></div>`).join('')}</div>`;
+  }
+  const inp = $('inp');
+  inp.addEventListener('paste', onPaste);
+  inp.addEventListener('keydown', e => { if(e.key==='Enter' && bulk()) apply(); if(e.key==='Backspace' && !inp.value && bulk()){ clearBulk(); renderSpot(); } });
+  renderMenu();
+}
+function renderMenu(){
+  $('matchMenu').innerHTML = `<div class="h">${bulk()?'Match on':'Search in'}</div>` + (bulk()
+    ? Object.entries(FIELDS).map(([k,v])=>`<button data-f="${k}"><span class="ck">${S.field===k?ic('check','ic-s'):''}</span><span>${v.label}<small>${v.sub}</small></span></button>`).join('')
+    : `<button disabled style="opacity:.6"><span class="ck"></span><span>Title and description<small>Paste a list to match on IDs or file names</small></span></button>`);
+  $('matchMenu').classList.toggle('open', S.menu);
+  $('matchMenu').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ S.field=b.dataset.f; S.menu=false; renderSpot(); });
+}
+
+/* ---------- render: page ---------- */
+function renderPage(){
+  const r = S.applied ? run() : null;
+  $('barLabel').innerHTML = S.applied
+    ? `<span class="chip" style="height:28px">Bulk search · ${r.uniq.length} values<button id="clearBar" aria-label="Clear">${ic('x','ic-s')}</button></span><span style="flex:1">Add more values</span><span class="ai" style="height:28px">${ic('spark','ic-s')}AI Search${ic('chev','ic-s')}</span>`
+    : `<span style="flex:1">Describe what you're looking for...</span><span class="ai" style="height:28px">${ic('spark','ic-s')}AI Search${ic('chev','ic-s')}</span>`;
+  if (S.applied) $('clearBar').onclick = e => { e.stopPropagation(); clearBulk(); renderPage(); };
+  const ap = $('applied');
+  ap.classList.toggle('show', S.applied);
+  if (S.applied){
+    ap.innerHTML = `<span class="chip">${FIELDS[S.field].label}: ${r.uniq.length} values<button id="clearChip" aria-label="Remove filter">${ic('x','ic-s')}</button></span>` +
+      (r.missing.length ? `<button class="chip ghost" id="btnMissing">${r.missing.length} not found ${ic('chev','ic-s')}</button>` : '');
+    $('clearChip').onclick = () => { clearBulk(); renderPage(); };
+    if (r.missing.length) $('btnMissing').onclick = e => { e.stopPropagation(); togglePop($('btnMissing')); };
+  }
+  const list = S.applied ? r.found : ASSETS;
+  $('countT').textContent = `${list.length.toLocaleString()} results`;
+  $('selN').textContent = '0';
+  $('grid').innerHTML = list.length ? list.map(a=>`
+    <div class="card"><div class="img" style="background:linear-gradient(135deg,hsl(${a.hue} 45% 72%),hsl(${(a.hue+40)%360} 50% 56%))"><span class="tag">JPG</span></div>
+    <div class="meta"><div class="a">${a.name}</div><div class="b">${a.id}</div></div></div>`).join('') : `<div class="empty">No assets match this list.</div>`;
+  closePop();
+}
+
+/* ---------- popover (not found) ---------- */
+function popHTML(){
+  const r = run();
+  return `<div class="h">${r.missing.length} values not found</div>${r.missing.map(v=>`<div class="id">${v}</div>`).join('')}
+    <div class="acts"><button class="sec2" id="copyList">Copy list</button><button id="again">Search these again</button></div>`;
+}
+function openPop(anchor){
+  if(!anchor) return;
+  const p = $('pop'), b = anchor.getBoundingClientRect();
+  p.innerHTML = popHTML();
+  p.style.left = Math.min(b.left, innerWidth-p.offsetWidth-24-400+400) + 'px';
+  p.style.top = (b.bottom + 8) + 'px';
+  p.classList.add('open');
+  $('copyList').onclick = () => { const t = run().missing.join('\n'); (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{}); toast(`Copied ${run().missing.length} values`); };
+  $('again').onclick = () => { S.tokens = run().missing; S.field = detect(S.tokens); closePop(); renderPage(); toast(`Searching ${S.tokens.length} values again`); };
+}
+function togglePop(a){ $('pop').classList.contains('open') ? closePop() : openPop(a); }
+function closePop(){ $('pop').classList.remove('open'); }
+
+/* ---------- actions ---------- */
+function openSpot(){ S.open = true; $('spot').classList.add('open'); $('backdrop').classList.add('open'); closePop(); renderSpot(); $('inp').focus(); }
+function closeSpot(){ S.open = false; S.menu = false; $('spot').classList.remove('open'); $('backdrop').classList.remove('open'); if(!S.applied) S.tokens = []; }
+function apply(){ S.applied = true; S.open = false; S.menu = false; $('spot').classList.remove('open'); $('backdrop').classList.remove('open'); renderPage(); }
+function clearBulk(){ S.tokens = []; S.applied = false; S.field = 'id'; }
+function setList(text){
+  const tokens = tokenize(text);
+  if (tokens.length < 2) return false;           // a single value stays a normal search
+  S.tokens = tokens; S.field = detect(tokens); S.applied = false;
+  if (!S.open) openSpot(); else renderSpot();
+  $('inp').focus();
+  return true;
+}
+function onPaste(e){
+  const text = (e.clipboardData || window.clipboardData).getData('text');
+  if (setList(text)) e.preventDefault();
+}
+let tt;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),1800); }
+
+/* ---------- wiring ---------- */
+$('openSearch').onclick = openSpot;
+$('backdrop').onclick = closeSpot;
+$('matchBtn').onclick = e => { e.stopPropagation(); S.menu = !S.menu; renderMenu(); };
+$('spot').addEventListener('click', e => { if(S.menu && !e.target.closest('#matchMenu,#matchBtn')){ S.menu=false; renderMenu(); } });
+document.addEventListener('click', e => { if(!e.target.closest('#pop,#btnMissing')) closePop(); });
+document.addEventListener('keydown', e => {
+  if (e.key==='Escape'){ if(S.menu){ S.menu=false; renderMenu(); } else if(S.open) closeSpot(); else closePop(); }
+  if (e.key==='/' && !S.open && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)){ e.preventDefault(); openSpot(); }
+  if ((e.metaKey||e.ctrlKey) && e.key==='v' && !S.open){ openSpot(); }   // pasting from the page opens Spotlight, then lands in its input
+});
+document.querySelectorAll('[data-sample]').forEach(b => b.onclick = () => { setList(SAMPLES[b.dataset.sample]()); });
+$('reset').onclick = () => { clearBulk(); closeSpot(); renderPage(); };
+document.addEventListener('paste', e => { if(!S.open || document.activeElement.id!=='inp'){ const t=(e.clipboardData||window.clipboardData).getData('text'); if(setList(t)) e.preventDefault(); } });
+renderPage();
+</script>
+</body>
+</html>
