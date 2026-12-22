@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<title>CXUC Multi-language Prototype</title>
+<style>
+/* Built 1:1 from the Figma file "Multi-Language-Support" (8RFsjOOYQZ83lxBrYY39gb): 1626x920 frames.
+   Main header 80, page header 88, sidebar 272, inspector 336, modal 520 wide / 12px radius. Icons and logo exported from the file. */
+:root{
+  --text:#031026e0;--navy:#212c40;--muted:#4f5867;--soft:#8b919b;
+  --primary:#126dfe;--primary-hover:#0d51bc;--primary-pressed:#093986;
+  --success:#008762;--danger:#d54035;
+  --sec-fill:#03102608;--sec-fill-hover:#0310260d;--sec-fill-pressed:#03102612;--sec-stroke:#0310262b;--sec-stroke-hover:#03102647;
+  --border:#0310261a;--sel:#0310260f;--tint:#eaf1fe;--thumb:#d3d5da;
+  --r:6px;--r-xl:12px;--pill:9999px;
+  --shadow:0 2px 8px -1px #03102626,0 0 0 1px #0310261a;
+  font-family:"Inter Variable",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:24px;color:var(--text);
+}
+*{box-sizing:border-box}body{margin:0;background:#fff}
+button{font:inherit;color:inherit;cursor:pointer}
+svg.ic{display:block;flex:none}
+/* Prototype bar (not part of the design) */
+.proto{background:#031026;color:#fff;display:flex;gap:8px;align-items:center;padding:8px 16px;font-size:12px;line-height:16px;flex-wrap:wrap}
+.proto b{letter-spacing:.04em;text-transform:uppercase;color:#ffffff80;font-weight:600;margin-right:4px}
+.proto button{background:transparent;border:1px solid #ffffff59;color:#fff;border-radius:6px;padding:4px 10px;font-size:12px}
+.proto button:hover{background:#ffffff1f}.proto button.on{background:#fff;color:#031026;border-color:#fff}
+.proto label{display:flex;gap:6px;align-items:center;color:#ffffffcc}.proto .sp{flex:1}
+/* Buttons (DS secondary: height 40, radius 6, 1px stroke) */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:var(--r);border:1px solid var(--sec-stroke);background:var(--sec-fill);color:var(--text);font-size:16px;line-height:24px;font-weight:400;white-space:nowrap}
+.btn:hover{background:var(--sec-fill-hover);border-color:var(--sec-stroke-hover)}.btn:active{background:var(--sec-fill-pressed)}
+.btn.primary{background:var(--primary);border-color:transparent;color:#fff}.btn.primary:hover{background:var(--primary-hover)}.btn.primary:active{background:var(--primary-pressed)}
+.btn.ghost{border-color:transparent;background:transparent}.btn.ghost:hover{background:var(--sec-fill-hover)}
+.btn.pressed{background:var(--sec-fill-pressed)}.btn.icon{width:48px;padding:0}.btn.lead{padding:0 16px 0 12px}
+.btn.sel-lang{padding:0 8px 0 12px}.btn.sel-lang .ic:last-child{margin-left:-4px}
+.btn:disabled{opacity:.5;cursor:not-allowed;pointer-events:none}
+.btn:focus-visible,.sbi:focus-visible,.sw:focus-visible,.item:focus-visible{outline:2px solid #03102647;outline-offset:2px}
+/* App header */
+.appbar{position:relative;height:80px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px 0 28px;background:#fff}
+.appbar .l{display:flex;align-items:center;gap:28px;color:var(--muted)}.appbar .r{display:flex;align-items:center;gap:24px}
+.search{position:absolute;left:50%;transform:translateX(-50%);width:524px;max-width:36vw;height:40px;border:1px solid var(--sec-stroke);border-radius:var(--r);display:flex;align-items:center;gap:8px;padding:0 8px;color:var(--muted)}
+.search .ic{color:var(--navy)}
+.bell{position:relative;color:var(--muted)}.bell::after{content:"";position:absolute;top:2px;right:0;width:8px;height:8px;border-radius:50%;background:var(--primary)}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--sec-fill-hover);display:flex;align-items:center;justify-content:center;font-weight:500;color:var(--navy)}
+.phead{height:88px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;background:#fff}
+.phead .back{color:var(--muted)}.thumb{width:40px;height:40px;border-radius:var(--r);background:var(--thumb);margin-left:12px;flex:none}
+.ttl{margin-left:12px;min-width:0}.ttl .n{font-size:16px;line-height:22px;font-weight:400;color:var(--navy)}.ttl .s{font-size:13px;line-height:18px;color:var(--muted)}
+.acts{margin-left:auto;display:flex;gap:12px;align-items:center}.acts .btn .ic{color:var(--text)}
+/* Dropdown */
+.dd{position:relative;display:inline-block}
+.panel{position:absolute;z-index:40;top:calc(100% + 4px);width:224px;background:#fff;border-radius:8px;box-shadow:var(--shadow);padding:8px}
+.panel.r{right:0}.panel.l{left:0}
+.panel .sec{font-size:14px;line-height:20px;color:var(--navy);padding:8px 8px 6px}
+.item{display:flex;align-items:center;gap:8px;width:100%;height:36px;padding:0 8px;border:0;background:none;border-radius:var(--r);text-align:left;font-size:14px;line-height:20px;color:var(--navy)}
+.item:hover{background:var(--sec-fill)}.item .grow{flex:1}.item .st{font-size:13px;color:var(--soft)}.item .ck{width:20px;height:20px;color:var(--navy);display:flex}
+.btn.primary.danger{background:var(--danger);border-color:var(--danger);color:#fff}.in:disabled{background:#0310260a;color:var(--muted)}.item.danger{color:var(--danger)}a.item{text-decoration:none}.item .ext{color:var(--muted);display:flex}
+.panel hr{border:0;border-top:1px solid var(--border);margin:4px -8px}
+/* Body */
+.body{display:grid;grid-template-columns:272px 1fr 336px;min-height:750px}.body.v,.body.noinsp{grid-template-columns:272px 1fr}.sk{display:block;background:#0310260f;border-radius:4px;height:12px}.lk{border:0;background:none;color:var(--danger);font-size:13px;padding:2px 6px;margin-left:8px;border-radius:var(--r)}.lk:hover{background:var(--sec-fill)}
+.side{border-right:1px solid var(--border);padding:12px}
+.sbi{display:flex;align-items:center;height:40px;width:100%;margin-bottom:2px;padding:0 12px;border:0;border-radius:var(--r);background:none;text-align:left;color:var(--muted);font-size:16px;line-height:24px}
+.sbi.ch{cursor:default;padding:0 12px 0 0}.sbi.ch .chev{width:24px;margin:0 8px 0 0;color:var(--muted)}.sbi.ch .chev{margin-left:0}
+.sbi .grow{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbi.pg{padding-left:60px}.sbi.pg:hover{background:var(--sec-fill)}.sbi.pg.sel{background:var(--sel);color:var(--navy)}
+.sbi.ch .addp{opacity:0;width:28px;height:28px;border:0;border-radius:var(--r);background:transparent;font-size:18px;line-height:20px;color:var(--muted);padding:0}
+.sbi.ch:hover .addp,.sbi.ch .addp:focus-visible{opacity:1}.sbi.ch .addp:hover{background:var(--sec-fill-hover)}
+.sbi .gl{width:24px;height:24px;display:flex;color:var(--soft)}.sbi .gl.on{color:var(--success)}
+.content{padding:64px 96px 0}
+.hint{width:560px;max-width:100%;background:var(--tint);border-radius:var(--r);padding:8px 12px;font-size:13px;line-height:18px;color:var(--navy);margin:-58px 0 40px -4px}
+.hbanner{margin:0 24px;min-width:200px;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--tint);border-radius:var(--r);padding:8px 12px;font-size:13px;line-height:18px;color:var(--navy)}
+.ed{outline:none;border-radius:var(--r)}.ed:hover{box-shadow:0 0 0 4px #0310260a}.ed:focus{box-shadow:0 0 0 2px #126dfe55}
+.ed.h{font-size:20px;line-height:28px;font-weight:500;color:var(--navy);margin:0 0 36px}.ed.t{font-size:16px;line-height:27px;margin:0;color:var(--navy);max-width:830px}
+.vcontent{padding:64px 96px 0}.vcontent .ed:hover{box-shadow:none}
+/* Inspector */
+.insp{border-left:1px solid var(--border)}
+.seg{margin:24px;display:grid;grid-template-columns:1fr 1fr;background:var(--sec-fill-pressed);border-radius:8px;padding:2px;gap:2px;height:42px}
+.seg button{border:1px solid transparent;background:transparent;border-radius:6px;font-size:16px;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--navy);border-color:var(--sec-stroke);box-shadow:0 1px 3px -1px #0310261a}
+.isec{border-top:1px solid var(--border);padding:24px 16px}
+.prow{display:flex;align-items:center;gap:12px}
+.ptile{width:40px;height:40px;border-radius:var(--r);background:var(--sec-fill-hover);display:flex;align-items:center;justify-content:center;color:var(--navy);flex:none}
+.prow .grow{flex:1;min-width:0}.pt{font-size:16px;line-height:22px;color:var(--navy)}.ps{font-size:13px;line-height:18px;color:var(--muted)}
+.sw{width:36px;height:20px;border-radius:var(--pill);background:#0310261a;border:1px solid #03102647;position:relative;padding:0;flex:none}
+.sw::after{content:"";position:absolute;top:1px;left:1px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #03102626;transition:.15s}
+.sw[aria-checked=true]{background:var(--primary);border-color:var(--primary)}.sw[aria-checked=true]::after{left:17px;box-shadow:none}
+.lrow{display:flex;align-items:center;justify-content:space-between;height:36px;font-size:14px}.lrow .m{color:var(--muted);font-size:13px}
+/* Overview (Admin Languages page) */
+.sbn{display:flex;align-items:center;gap:12px;height:40px;width:100%;margin-bottom:2px;padding:0 12px;border:0;border-radius:var(--r);background:none;text-align:left;color:var(--muted);font-size:16px;line-height:24px;cursor:default}
+.sbn .grow{flex:1}.sbn .n{font-size:14px;color:var(--muted)}.sbn.cur{background:var(--sel);color:var(--navy)}.sbn .sq{width:24px;height:24px;border-radius:4px;background:repeating-linear-gradient(135deg,#031026 0 2px,transparent 2px 5px);opacity:.75;flex:none}
+.side hr.dv{border:0;border-top:1px solid var(--border);margin:8px -12px}
+.lhead{padding:24px 24px 8px}.lhead .t{font-size:18px;line-height:24px;color:var(--navy)}.lhead .s{font-size:13px;line-height:18px;color:var(--muted)}
+.orow{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 24px}
+.orow .grow{flex:1;min-width:0}.orow .pt{font-size:16px;line-height:22px}.orow .ps{font-size:13px;line-height:18px}
+.tbl{width:100%;border-collapse:collapse;margin:8px 0 0}.tbl th{text-align:left;font-weight:500;font-size:14px;line-height:20px;padding:10px 12px;color:var(--navy)}.tbl td{padding:12px;font-size:14px;line-height:20px;border-top:1px solid #0310261a;height:56px;vertical-align:middle}.tbl th:first-child,.tbl td:first-child{padding-left:24px}.tbl th:nth-last-child(2),.tbl td:nth-last-child(2){width:96px}.tbl th:last-child,.tbl td:last-child{width:64px;padding-right:16px;text-align:right}.vh{position:absolute;left:-9999px}.btn.icon{min-width:40px;padding:0;font-size:20px;line-height:20px}.tbl td.nm{font-size:16px}.tbl td.mu{color:var(--muted)}.badge{font-size:12px;line-height:16px;padding:2px 8px;border-radius:4px;background:var(--sec-fill-hover);color:var(--navy)}
+/* Modal */
+.scrim{position:fixed;inset:0;background:rgba(3,16,38,.44);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal{background:#fff;border-radius:var(--r-xl);width:520px;max-width:100%;max-height:92vh;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.modal header{height:72px;padding:0 16px 0 24px;display:flex;align-items:center;justify-content:space-between;font-size:18px;line-height:24px;font-weight:400;color:var(--navy);flex:none}
+.modal header .x{width:40px;height:40px;border:0;background:none;border-radius:var(--r);display:flex;align-items:center;justify-content:center;color:var(--muted)}.modal header .x:hover{background:var(--sec-fill)}
+.modal .mb{padding:24px 24px 26px;overflow:auto;font-size:14px;line-height:20px;color:var(--navy)}
+.modal .mb p{margin:0 0 16px}.modal .mb p:last-child{margin:0}
+.modal .mb .mr{display:flex;align-items:center;justify-content:space-between;height:42px;font-size:16px;line-height:24px}
+.modal footer{height:88px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;flex:none}
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}.fg label{font-weight:500;font-size:14px}.fg .help{font-size:12px;color:var(--muted)}.fg .err{font-size:12px;color:var(--danger)}
+input.in{width:100%;height:40px;padding:0 12px;border:1px solid var(--sec-stroke);border-radius:var(--r);font:inherit;font-size:16px;color:var(--text)}input.in.bad{border-color:var(--danger)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#031026;color:#fff;padding:10px 16px;border-radius:var(--r);z-index:200;box-shadow:var(--shadow);max-width:90vw;font-size:14px}
+@media(max-width:1100px){.body{grid-template-columns:240px 1fr}.insp{grid-column:1/-1;border-left:0;border-top:1px solid var(--border)}.content,.vcontent{padding:48px 40px 0}.search{display:none}}
+</style>
+</head>
+<body>
+<div class="proto" id="proto"></div>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/* Icons exported from the Figma file (Material set used by the Bynder DS) */
+const P = {
+ menu:'M3 8V6H21V8H3ZM3 13H21V11H3V13ZM3 18H21V16H3V18Z',
+ search:'M15.5 14H14.71L14.43 13.73C15.41 12.59 16 11.11 16 9.5C16 5.91 13.09 3 9.5 3C5.91 3 3 5.91 3 9.5C3 13.09 5.91 16 9.5 16C11.11 16 12.59 15.41 13.73 14.43L14 14.71V15.5L19 20.49L20.49 19L15.5 14ZM9.5 14C7.01 14 5 11.99 5 9.5C5 7.01 7.01 5 9.5 5C11.99 5 14 7.01 14 9.5C14 11.99 11.99 14 9.5 14Z',
+ bell:'M18 11V16L20 18V19H4V18L6 16V11C6 7.92 7.63 5.36 10.5 4.68V4C10.5 3.17 11.17 2.5 12 2.5C12.83 2.5 13.5 3.17 13.5 4V4.68C16.36 5.36 18 7.93 18 11ZM14 20C14 21.1 13.1 22 12 22C10.89 22 10 21.1 10 20H14Z',
+ back:'M15.41 16.59L10.83 12L15.41 7.41L14 6L8 12L14 18L15.41 16.59Z',
+ undo:'M12.5 8C9.85 8 7.45 8.99 5.6 10.6L2 7V16H11L7.38 12.38C8.77 11.22 10.54 10.5 12.5 10.5C16.04 10.5 19.05 12.81 20.1 16L22.47 15.22C21.08 11.03 17.15 8 12.5 8Z',
+ redo:'M18.4 10.6C16.55 8.99 14.15 8 11.5 8C6.85004 8 2.92004 11.03 1.54004 15.22L3.90004 16C4.95004 12.81 7.95004 10.5 11.5 10.5C13.45 10.5 15.23 11.22 16.62 12.38L13 16H22V7L18.4 10.6Z',
+ translate:'M11.9 22L16.45 10H18.55L23.1 22H21L19.95 18.95H15.1L14 22H11.9ZM15.7 17.2H19.3L17.55 12.25H17.45L15.7 17.2ZM4 19L2.6 17.6L7.65 12.55C7.01667 11.85 6.4625 11.125 5.9875 10.375C5.5125 9.625 5.1 8.83333 4.75 8H6.85C7.15 8.6 7.47083 9.14167 7.8125 9.625C8.15417 10.1083 8.56667 10.6167 9.05 11.15C9.78333 10.35 10.3917 9.52917 10.875 8.6875C11.3583 7.84583 11.7667 6.95 12.1 6H1V4H8V2H10V4H17V6H14.1C13.75 7.18333 13.275 8.33333 12.675 9.45C12.075 10.5667 11.3333 11.6167 10.45 12.6L12.85 15.05L12.1 17.1L9 14L4 19Z',
+ caret:'M7 10L12 15L17 10H7Z',
+ settings:'M19.4998 12C19.4998 12.34 19.4698 12.66 19.4298 12.98L21.5398 14.63C21.7298 14.78 21.7798 15.05 21.6598 15.27L19.6598 18.73C19.5398 18.95 19.2798 19.04 19.0498 18.95L16.5598 17.95C16.0398 18.34 15.4798 18.68 14.8698 18.93L14.4898 21.58C14.4598 21.82 14.2498 22 13.9998 22H9.99984C9.74984 22 9.53984 21.82 9.50984 21.58L9.12984 18.93C8.51984 18.68 7.95984 18.35 7.43984 17.95L4.94984 18.95C4.72984 19.03 4.45984 18.95 4.33984 18.73L2.33984 15.27C2.21984 15.05 2.26984 14.78 2.45984 14.63L4.56984 12.98C4.52984 12.66 4.49984 12.33 4.49984 12C4.49984 11.67 4.52984 11.34 4.56984 11.02L2.45984 9.37C2.26984 9.22 2.20984 8.95 2.33984 8.73L4.33984 5.27C4.45984 5.05 4.71984 4.96 4.94984 5.05L7.43984 6.05C7.95984 5.66 8.51984 5.32 9.12984 5.07L9.50984 2.42C9.53984 2.18 9.74984 2 9.99984 2H13.9998C14.2498 2 14.4598 2.18 14.4898 2.42L14.8698 5.07C15.4798 5.32 16.0398 5.65 16.5598 6.05L19.0498 5.05C19.2698 4.97 19.5398 5.05 19.6598 5.27L21.6598 8.73C21.7798 8.95 21.7298 9.22 21.5398 9.37L19.4298 11.02C19.4698 11.34 19.4998 11.66 19.4998 12ZM8.49984 12C8.49984 13.93 10.0698 15.5 11.9998 15.5C13.9298 15.5 15.4998 13.93 15.4998 12C15.4998 10.07 13.9298 8.5 11.9998 8.5C10.0698 8.5 8.49984 10.07 8.49984 12Z',
+ show:'M12 4.5C7 4.5 2.73 7.61 1 12C2.73 16.39 7 19.5 12 19.5C17 19.5 21.27 16.39 23 12C21.27 7.61 17 4.5 12 4.5ZM12 17C9.24 17 7 14.76 7 12C7 9.24 9.24 7 12 7C14.76 7 17 9.24 17 12C17 14.76 14.76 17 12 17ZM9 12C9 10.34 10.34 9 12 9C13.66 9 15 10.34 15 12C15 13.66 13.66 15 12 15C10.34 15 9 13.66 9 12Z',
+ chev:'M8.5575 9.44238L12 12.8774L15.4425 9.44238L16.5 10.4999L12 14.9999L7.5 10.4999L8.5575 9.44238Z',
+ globe:'M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM11 19.93C7.05 19.44 4 16.08 4 12C4 11.38 4.08 10.79 4.21 10.21L9 15V16C9 17.1 9.9 18 11 18V19.93ZM16 16C16.9 16 17.64 16.58 17.9 17.39C19.2 15.97 20 14.08 20 12C20 8.65 17.93 5.78 15 4.59V5C15 6.1 14.1 7 13 7H11V9C11 9.55 10.55 10 10 10H8V12H14C14.55 12 15 12.45 15 13V16H16Z',
+ publish:'M5 6V4H19V6H5ZM9 14H5L12 7L19 14H15V20H9V14Z',
+ check:'M9 16.17L4.83 12L3.41 13.41L9 19L21 7L19.59 5.59L9 16.17Z',
+ open:'M19 19H5V5H12V3H5C3.89 3 3 3.9 3 5V19C3 20.1 3.89 21 5 21H19C20.1 21 21 20.1 21 19V12H19V19ZM14 3V5H17.59L7.76 14.83L9.17 16.24L19 6.41V10H21V3H14Z',
+ close:'M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12L19 6.41Z'
+};
+const ic = (n,sz=24) => `<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${P[n]}" fill-rule="evenodd" clip-rule="evenodd"/></svg>`;
+const LOGO = `<svg width="111" height="40" viewBox="0 0 111 40" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bynder"><path d="M40.1628 22.3852V8.10784H43.2035V13.2718C43.8876 13.1359 44.5834 13.0656 45.281 13.0618C47.1611 13.0618 48.6058 13.6434 49.6151 14.8065C50.6244 15.9696 51.1291 17.6438 51.1291 19.8292C51.1291 21.0323 50.9818 22.0923 50.6874 23.0092C50.393 23.9261 50.0438 24.6216 49.6399 25.0958C49.2367 25.571 48.7452 25.9644 48.1923 26.2545C47.6314 26.5532 47.1421 26.7372 46.7286 26.8078C46.3159 26.8777 45.8981 26.9129 45.4794 26.9132C43.6735 26.9132 42.3356 26.4701 41.4657 25.5838C40.5958 24.6976 40.1615 23.631 40.1628 22.3838V22.3852ZM43.2035 22.6885C43.2035 23.6552 43.963 24.1385 45.4821 24.1385C46.4467 24.1385 47.1223 23.7892 47.5087 23.0905C47.8952 22.3918 48.0891 21.2472 48.0905 19.6565C48.0905 18.1454 47.8414 17.0885 47.3432 16.4858C46.845 15.8832 46.1214 15.5823 45.1725 15.5832C44.5103 15.574 43.8497 15.6493 43.2068 15.8072L43.2035 22.6885Z" fill="#126DFE"/><path d="M51.442 13.2718H54.6723L57.5025 22.6185L60.2845 13.2718H63.3264L58.6888 27.0305C58.0128 28.9834 57.2794 30.2996 56.4885 30.9792C55.6977 31.6587 54.8776 31.9983 54.0283 31.9978C53.3719 31.9924 52.7222 31.8658 52.1122 31.6245V28.8972C52.561 29.1074 53.0498 29.2192 53.5458 29.2252C54.4197 29.2252 55.2315 28.1414 55.9812 25.9738L51.442 13.2718Z" fill="#126DFE"/><path d="M64.9402 26.7018V14.5332C66.7949 13.5523 68.7279 13.0618 70.7393 13.0618C72.5024 13.0618 73.8807 13.5507 74.8744 14.5285C75.868 15.5063 76.3653 16.8752 76.3662 18.6352V26.7018H73.3242V18.3572C73.3301 18.0543 73.2988 17.7519 73.2311 17.4565C73.1536 17.1846 73.0276 16.9288 72.8591 16.7012C72.6746 16.4385 72.3724 16.2414 71.9524 16.1098C71.5302 15.9765 70.9913 15.9098 70.3292 15.9098C69.5415 15.915 68.7562 15.9942 67.9835 16.1465V26.7018H64.9402Z" fill="#126DFE"/><path d="M78.2528 19.8292C78.2528 17.6438 78.7554 15.9696 79.7607 14.8065C80.766 13.6434 82.2127 13.0618 84.1008 13.0618C84.8067 13.0648 85.5107 13.1351 86.2032 13.2718V8.10784H89.2425V22.3852C89.2425 23.6221 88.8039 24.6861 87.9269 25.5772C87.0498 26.4683 85.7095 26.9127 83.9058 26.9105C83.4854 26.9104 83.0657 26.8751 82.6512 26.8052C82.235 26.7345 81.7491 26.5512 81.1902 26.2518C80.6393 25.9566 80.1472 25.564 79.7379 25.0932C79.3273 24.6194 78.9772 23.9238 78.6877 23.0065C78.3982 22.0892 78.2543 21.0292 78.2561 19.8265L78.2528 19.8292ZM81.2968 19.6552C81.2968 21.2365 81.4902 22.379 81.8771 23.0825C82.2658 23.7858 82.94 24.1372 83.9058 24.1372C85.4387 24.1372 86.2054 23.6538 86.2059 22.6872V15.8085C85.5485 15.6607 84.8767 15.5856 84.2027 15.5845C83.253 15.5845 82.5333 15.8858 82.0366 16.4872C81.54 17.0885 81.2994 18.1465 81.2994 19.6578" fill="#126DFE"/><path d="M91.1639 20.1312C91.1639 17.9756 91.6149 16.2541 92.517 14.9665C93.4191 13.679 94.8517 13.0345 96.8149 13.0332C98.6695 13.0332 100.073 13.6596 101.024 14.9125C101.976 16.1654 102.452 17.7072 102.452 19.5378C102.452 20.2918 102.434 20.8472 102.403 21.2045H94.2025C94.2852 22.3694 94.6129 23.149 95.1857 23.5432C95.7585 23.9374 96.5024 24.1347 97.4174 24.1352C98.9139 24.1332 100.389 23.7791 101.721 23.1018V25.7018C100.319 26.5076 98.7332 26.9105 96.963 26.9105C96.4317 26.9132 95.9013 26.8648 95.3793 26.7658C94.8367 26.6505 94.3171 26.4462 93.8419 26.1612C93.3171 25.859 92.8533 25.4625 92.4741 24.9918C92.0908 24.5181 91.778 23.8632 91.5358 23.0272C91.2937 22.1912 91.1708 21.2254 91.1672 20.1298L91.1639 20.1312ZM94.2085 18.9732H99.3019C99.2193 18.0523 98.9615 17.2745 98.5285 16.6398C98.0956 16.0052 97.5005 15.6881 96.7432 15.6885C95.9836 15.6885 95.3923 15.9472 94.9692 16.4645C94.5461 16.9818 94.2925 17.8181 94.2085 18.9732Z" fill="#126DFE"/><path d="M104.645 26.7018V14.4672C104.852 14.3638 105.135 14.2398 105.497 14.0965C105.859 13.9532 106.59 13.7492 107.686 13.4852C108.756 13.2237 109.851 13.0818 110.952 13.0618V15.8352C109.682 15.8525 108.593 16.0016 107.686 16.2825V26.7018H104.645Z" fill="#126DFE"/><path d="M24.4738 7.95118C23.3836 7.95016 22.3059 8.18124 21.3129 8.62889C20.32 9.07653 19.4348 9.73038 18.7169 10.5465L8.45103 20.7465L5.51428 17.8238C5.00708 17.2612 4.73103 16.5295 4.74089 15.7738C4.74071 15.3689 4.82104 14.9679 4.97726 14.594C5.13348 14.2201 5.36251 13.8806 5.65116 13.5951C5.93981 13.3095 6.28239 13.0836 6.65916 12.9303C7.03593 12.777 7.43946 12.6994 7.84653 12.7018C8.59854 12.6942 9.32605 12.9676 9.88523 13.4678C10.0682 13.6292 10.5876 14.1632 10.5876 14.1632L13.838 10.9292L12.8997 9.99584C11.5399 8.71318 9.68283 7.95318 7.66022 7.95318C3.43403 7.95318 4.17792e-06 11.3532 4.17792e-06 15.5578C-0.00192822 17.4055 0.666534 19.1918 1.88255 20.5885L8.47382 27.1732L22.2481 13.4732C22.8091 12.9683 23.5411 12.6928 24.2976 12.7018C24.705 12.7019 25.1084 12.7822 25.4845 12.9381C25.8606 13.094 26.202 13.3224 26.4889 13.6101C26.7759 13.8979 27.0027 14.2392 27.1564 14.6146C27.3101 14.99 27.3876 15.3919 27.3844 15.7972C27.3912 16.5471 27.1158 17.2724 26.6124 17.8305L17.4576 26.9352C17.2757 27.1192 17.0583 27.2647 16.8184 27.363C16.5785 27.4613 16.3211 27.5103 16.0617 27.5072C15.8039 27.5062 15.5491 27.4529 15.3128 27.3507C15.0765 27.2485 14.8636 27.0994 14.6871 26.9125L13.9988 26.2352L10.7632 29.4538L11.4253 30.1018C12.031 30.718 12.7543 31.2075 13.5527 31.5418C14.3512 31.8761 15.2088 32.0484 16.0751 32.0485H16.0797C16.942 32.0496 17.7957 31.8782 18.5901 31.5446C19.3845 31.211 20.1034 30.7219 20.704 30.1065L30.2441 20.5952C31.2105 19.4917 31.8375 18.1351 32.0504 16.687C32.2633 15.239 32.0532 13.7605 31.4451 12.4279C30.8369 11.0954 29.8564 9.96482 28.6204 9.17109C27.3844 8.37735 25.945 7.95389 24.4738 7.95118Z" fill="#126DFE"/></svg>`;
+
+function seed(){
+  const base = {
+    p1:{h:'Welcome to the Acme brand',t:'These guidelines help everyone at Acme and our partners create work that looks and feels like us. Start here, then dive into logo, colour and typography.'},
+    p2:{h:'Our logo',t:'The logo is our most recognisable asset. Always use the approved files and keep clear space equal to the height of the A.'},
+    p3:{h:'Colour',t:'Our palette is built around Acme Blue, supported by neutrals. Use accent colours sparingly.'}
+  };
+  const es = clone(base);
+  es.p1 = {h:'Te damos la bienvenida a la marca Acme',t:'Estas guías ayudan a todas las personas de Acme y a nuestros socios a crear trabajo que se ve y se siente como nosotros. Empieza aquí y sigue con logo, color y tipografía.'};
+  es.p2 = {h:'Nuestro logotipo',t:'El logotipo es nuestro activo más reconocible. Usa siempre los archivos aprobados y deja un espacio libre igual a la altura de la A.'};
+  return {
+    view:'editor', insp:'page', inspOpen:true, cur:'base', page:'p1', vLang:'base', vPage:'p1', isAdmin:true, menu:null, modal:null, errs:{}, hint:null, acct:{es:true,fr:true},
+    langs:[{name:'Spanish',code:'es-ES',slug:'es'},{name:'French',code:'fr-FR',slug:'fr'},{name:'German',code:'de-DE',slug:'de'}],
+    variants:[{slug:'es',name:'Spanish',code:'es-ES',adhoc:false},{slug:'fr',name:'French',code:'fr-FR',adhoc:false}],
+    pages:[{id:'p1',title:'Welcome',slug:'welcome'},{id:'p2',title:'Our logo',slug:'logo'},{id:'p3',title:'Colour',slug:'colour'}],
+    pub:{es:{p2:true},fr:{}},
+    content:{base, es, fr:clone(base)}
+  };
+}
+let S = seed();
+/* The overview opens in its own tab, so the account language list is shared between tabs. */
+const KEY='cxuc-ml-account';
+const loadAcct = () => { try{ const d=JSON.parse(localStorage.getItem(KEY)); if(d&&d.langs){ S.langs=d.langs; S.acct=d.acct; return true } }catch(e){} return false };
+const saveAcct = () => { try{ localStorage.setItem(KEY,JSON.stringify({langs:S.langs,acct:S.acct})) }catch(e){} };
+loadAcct();
+if(location.hash==='#overview') S.view='overview'; else fromUrl();
+addEventListener('storage',e=>{ if(e.key===KEY){ loadAcct(); render(); } });
+addEventListener('hashchange',()=>{ if(location.hash==='#overview'){ S.view='overview'; S.modal=null; render(); } else if(fromUrl()){ S.modal=null; render(); } });
+const vName = slug => slug==='base' ? 'English' : (S.variants.find(v=>v.slug===slug)||{}).name;
+const isPub = (slug,p) => slug==='base' || !!(S.pub[slug]||{})[p];
+const pubCount = slug => S.pages.filter(p=>isPub(slug,p.id)).length;
+const join = a => a.length<2 ? a.join('') : a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function toast(m){ const t=$('#toast'); t.innerHTML=`<div class="toast" role="status">${esc(m)}</div>`; clearTimeout(toast.t); toast.t=setTimeout(()=>t.innerHTML='',3200); }
+
+/* ---------- prototype bar ---------- */
+/* The viewer language and page live in the browser's URL bar, as .../lang/es does in the product. */
+const syncUrl = () => { try{
+  const pg=(S.pages.find(p=>p.id===S.vPage)||{}).slug;
+  const h = S.view==='viewer' ? `#/${S.vLang==='base'?'':'lang/'+S.vLang+'/'}${pg}` : S.view==='overview' ? '#overview' : '';
+  if(location.hash!==h) history.replaceState(null,'',location.pathname+h);
+}catch(e){} };
+function fromUrl(){ const m=location.hash.match(/^#\/(?:lang\/([a-z0-9-]+)\/)?([a-z0-9-]+)$/i); if(!m) return false;
+  const pg=S.pages.find(p=>p.slug===m[2]); if(!pg) return false;
+  const lang=m[1]||'base'; if(lang!=='base' && !S.variants.some(v=>v.slug===lang)) return false;
+  S.view='viewer'; S.vPage=pg.id; S.vLang=lang; return true; }
+function protoBar(){
+  const b=(v,l)=>`<button class="${S.view===v&&!S.modal?'on':''}" data-act="view" data-v="${v}">${l}</button>`;
+  $('#proto').innerHTML=`<b>Prototype · DEIMOS-8935</b>${b('editor','Editor')}${b('viewer','Viewer')}
+  <button class="${S.view==='overview'&&!S.modal?'on':''}" data-act="acct">Languages page (Admin)</button><button data-act="nolang">Start: no languages</button><button data-act="urlfr">Viewer: open .../lang/fr</button>
+  <span class="sp"></span><label><input type="checkbox" data-act="admin" ${S.isAdmin?'checked':''}> Admin</label><button data-act="reset">Reset</button>`;
+}
+
+/* ---------- shared chrome ---------- */
+const mainHeader = () => `<div class="appbar"><div class="l">${ic('menu')}${LOGO}</div>
+  <div class="search" role="search">${ic('search')}<span>Search</span></div>
+  <div class="r"><span class="bell" aria-label="Notifications">${ic('bell')}</span><span class="avatar">B</span></div></div>`;
+const switcherMenu = (items,side) => `<div class="panel ${side}" role="menu"><div class="sec">Languages</div>${items}</div>`;
+const langBtn = (label,open) => `<button class="btn sel-lang" data-act="menu" data-m="${open}" aria-haspopup="true">${ic('translate')}<span>${esc(label)}</span>${ic('caret')}</button>`;
+
+/* ---------- editor ---------- */
+function editor(){
+  const base = S.cur==='base', c = S.content[S.cur][S.page], hasLang = S.variants.length>0;
+  const statusOf = v => isPub(v.slug,S.page)?'Published':'Draft';
+  const pubOn = base ? false : isPub(S.cur,S.page);
+  const side = `<aside class="side" aria-label="Pages"><div class="sbi ch"><span class="chev">${ic('chev')}</span><span class="grow">Brand foundations</span>
+    ${base?`<button class="addp" data-act="addpage" aria-label="Add page">+</button>`:''}</div>
+    ${S.pages.map(p=>`<button class="sbi pg ${p.id===S.page?'sel':''}" data-act="page" data-id="${p.id}" aria-current="${p.id===S.page}"><span class="grow">${esc(p.title)}</span>
+      ${base?'':`<span class="gl ${isPub(S.cur,p.id)?'on':''}" title="${esc(vName(S.cur))}: ${isPub(S.cur,p.id)?'published':'draft'}">${ic('globe')}</span>`}</button>`).join('')}</aside>`;
+  const switcher = `<div class="dd">${langBtn(vName(S.cur),'var')}
+    ${S.menu==='var'?switcherMenu(`<button class="item" data-act="cur" data-s="base"><span class="grow">English</span><span class="st">Base</span><span class="ck">${base?ic('check',20):''}</span></button>
+      ${S.variants.map(v=>`<button class="item" data-act="cur" data-s="${v.slug}"><span class="grow">${esc(v.name)}</span><span class="st">${statusOf(v)}</span><span class="ck">${S.cur===v.slug?ic('check',20):''}</span></button>`).join('')}
+      <hr><button class="item" data-act="modal" data-m="langs"><span class="grow">Languages on this guide</span></button>
+      ${S.isAdmin?`<hr><a class="item" href="#overview" target="_blank" rel="noopener"><span class="grow">Language settings</span><span class="ext">${ic('open',20)}</span></a>`:''}`,'l'):''}</div>`;
+  const settings = `<button class="btn lead ${S.inspOpen?'pressed':''}" data-act="togglesettings" aria-pressed="${S.inspOpen}" aria-label="Settings: show or hide the inspector">${ic('settings')}<span>Settings</span></button>`;
+  const subtitle = base ? 'Base · English' : `${vName(S.cur)} variant · ${pubOn?'Published':'Draft'}`;
+  const prow = `<div class="prow"><span class="ptile">${ic('publish')}</span><span class="grow"><div class="pt">${base?'Publish':'Publish '+esc(vName(S.cur))}</div>
+    ${base?'':`<div class="ps">${pubOn?'Published':'Draft · English is published'}</div>`}</span>
+    <button class="sw" role="switch" aria-checked="${pubOn}" aria-label="Publish this page" data-act="${base?'toast':'pub'}" data-m="Base publishing works as it does today."></button></div>`;
+  const skRow = `<div class="prow"><span class="sk" style="width:40px;height:40px;border-radius:var(--r)"></span><span class="grow"><span class="sk" style="width:58%"></span><span class="sk" style="width:34%;height:10px;margin-top:8px"></span></span><span class="sk" style="width:36px;height:20px;border-radius:10px"></span></div>`;
+  const guideTab = `<div class="isec" aria-hidden="true" title="Existing guide settings (placeholder)">${skRow}<div style="height:20px"></div>${skRow}</div>
+    <div class="isec" aria-hidden="true">${skRow}</div>
+    <div class="isec"><div class="pt" style="margin-bottom:8px">Languages</div><div class="lrow"><span>English</span><span class="m">Base</span></div>
+    ${S.variants.map(v=>`<div class="lrow"><span>${esc(v.name)}</span><span class="m">${pubCount(v.slug)} of ${S.pages.length} pages published<button class="lk" data-act="modal" data-m="rmvar" data-s="${v.slug}" aria-label="Remove ${esc(v.name)}">Remove</button></span></div>`).join('')}
+    <button class="btn" style="width:100%;margin-top:12px" data-act="modal" data-m="langs">Manage languages</button></div>`;
+  const inspector = `<aside class="insp" aria-label="Inspector"><div class="seg" role="tablist"><button class="${S.insp==='guide'?'on':''}" data-act="insp" data-v="guide">Guide</button><button class="${S.insp!=='guide'?'on':''}" data-act="insp" data-v="page">Page</button></div>
+    ${S.insp==='guide'?guideTab:`<div class="isec">${prow}</div>${base?'':`<div class="isec"><button class="btn" data-act="modal" data-m="reset">Reset page to English</button></div>`}`}</aside>`;
+  const names = join(S.variants.map(v=>v.name));
+  const hintTop = (S.hint==='structure'&&base&&hasLang) ? `<div class="hint">Pages, chapters and sections are added here, in English. ${esc(names)} get the same structure with English text until translated.</div>`
+    : '';
+  const hdrHint = base ? '' : `<div class="hbanner">Structure is managed in English. Text edits here change the ${esc(vName(S.cur))} variant only.</div>`;
+  return `${mainHeader()}
+  <div class="phead"><button class="btn ghost icon back" aria-label="Back">${ic('back')}</button><span class="thumb"></span>
+    <div class="ttl"><div class="n">Acme Brand Guidelines</div><div class="s">${esc(subtitle)}</div></div>${hdrHint}
+    <div class="acts"><button class="btn ghost icon" aria-label="Undo">${ic('undo')}</button><button class="btn ghost icon" aria-label="Redo">${ic('redo')}</button>${switcher}${settings}<button class="btn lead">${ic('show')}<span>View</span></button></div></div>
+  <div class="body ${S.inspOpen?'':'noinsp'}">${side}<main class="content">${hintTop}
+    <h1 class="ed h" contenteditable="true" data-k="h" role="textbox" aria-label="Heading">${esc(c.h)}</h1>
+    <p class="ed t" contenteditable="true" data-k="t" role="textbox" aria-label="Text">${esc(c.t)}</p></main>${S.inspOpen?inspector:''}</div>`;
+}
+
+/* ---------- viewer ---------- */
+function viewer(){
+  const pg = S.pages.find(p=>p.id===S.vPage), ch = 'Brand foundations';
+  const shown = S.vLang==='base' || isPub(S.vLang,S.vPage);
+  const c = S.content[shown?S.vLang:'base'][S.vPage];
+  const pub = S.variants.filter(v=>isPub(v.slug,S.vPage));
+  const label = shown ? vName(S.vLang) : 'English';
+  const sw = `<div class="dd">${langBtn(label,'vsw')}${S.menu==='vsw'?switcherMenu(`<button class="item" data-act="vlang" data-s="base"><span class="grow">English</span><span class="st">Base</span><span class="ck">${!shown||S.vLang==='base'?ic('check',20):''}</span></button>
+    ${pub.map(v=>`<button class="item" data-act="vlang" data-s="${v.slug}"><span class="grow">${esc(v.name)}</span><span class="ck">${shown&&S.vLang===v.slug?ic('check',20):''}</span></button>`).join('')}`,'r'):''}</div>`;
+  const main = shown ? `<h1 class="ed h">${esc(c.h)}</h1><p class="ed t" style="max-width:none">${esc(c.t)}</p>`
+    : `<h1 class="ed h">This page isn’t available in ${esc(vName(S.vLang))} yet</h1><p class="ed t">You can read it in English or another language that’s published.</p>`;
+  return `${mainHeader()}
+  <div class="phead"><button class="btn ghost icon back" aria-label="Back">${ic('back')}</button><span class="thumb"></span>
+    <div class="ttl"><div class="n">Acme Brand Guidelines</div><div class="s">${ch}</div></div><div class="acts">${S.variants.length?sw:''}</div></div>
+  <div class="body v"><aside class="side" aria-label="Pages"><div class="sbi ch"><span class="chev">${ic('chev')}</span><span class="grow">${ch}</span></div>
+    ${S.pages.map(p=>`<button class="sbi pg ${p.id===S.vPage?'sel':''}" data-act="vpage" data-id="${p.id}" aria-current="${p.id===S.vPage}"><span class="grow">${esc(p.title)}</span></button>`).join('')}</aside>
+  <main class="vcontent">${main}</main></div>`;
+}
+
+/* ---------- overview: Admin Languages page ---------- */
+const USE = {es:'12 guides · 4 landing pages', fr:'3 guides · 0 landing pages'};
+function overview(){
+  const nav = [[['All content',148],['Groups',3],['Guides',58],['Landing pages',84]],[['Homepages',3]],[['Custom templates',0],['Global sections',0]],[['Themes',5],['Custom links',12],['Languages',S.langs.length+1]]];
+  const side = `<aside class="side" aria-label="Overview">${nav.map((g,i)=>(i?'<hr class="dv">':'')+g.map(([l,n])=>`<div class="sbn ${l==='Languages'?'cur':''}"><span class="sq"></span><span class="grow">${l}</span><span class="n">${n}</span></div>`).join('')).join('')}</aside>`;
+  const active = S.langs.filter(l=>S.acct[l.slug]).length + 1, off = S.langs.length - (active-1);
+  const tr = (name,code,slug,use,right,badge,act) => `<tr><td class="nm">${esc(name)}${badge?` <span class="badge">${badge}</span>`:''}</td><td class="mu">${esc(code)}</td><td class="mu">/${esc(slug)}</td><td class="mu">${esc(use)}</td><td>${right}</td><td class="ac">${act||''}</td></tr>`;
+  const rowMenu = l => `<div class="dd"><button class="btn icon" data-act="menu" data-m="row-${l.slug}" aria-haspopup="true" aria-label="Actions for ${esc(l.name)}">&#8943;</button>${S.menu==='row-'+l.slug?`<div class="panel r" role="menu"><button class="item" data-act="modal" data-m="editlang" data-s="${l.slug}"><span class="grow">Edit name</span></button><hr><button class="item danger" data-act="modal" data-m="dellang" data-s="${l.slug}"><span class="grow">Delete</span></button></div>`:''}</div>`;
+  const rows = `<table class="tbl"><thead><tr><th>Language</th><th>Code</th><th>URL slug</th><th>Usage</th><th>Enabled</th><th><span class="vh">Actions</span></th></tr></thead><tbody>`
+    + tr('English','en','en','58 guides · 84 landing pages','','Base')
+    + S.langs.map(l=>tr(l.name,l.code,l.slug,S.acct[l.slug]?(USE[l.slug]||'Not used yet'):'Not in use',sw(!!S.acct[l.slug],'acctsw',l.slug,l.name),'',rowMenu(l))).join('')
+    + `</tbody></table>`;
+  return `${mainHeader()}
+  <div class="phead"><div class="ttl" style="margin-left:0"><div class="n">Languages</div><div class="s">Languages available to guides and landing pages. Editors turn them on per guide.</div></div>
+    <div class="acts"><button class="btn primary" data-act="modal" data-m="addlang">Add language</button></div></div>
+  <div class="body v">${side}<main><div class="lhead"><div class="t">Account languages</div><div class="s">${active} active · ${off} available</div></div>${rows}</main></div>`;
+}
+
+/* ---------- modals ---------- */
+const shell = (title, body, left, right) => `<div class="scrim" data-act="scrim"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><header><span>${esc(title)}</span><button class="x" data-act="close" aria-label="Close">${ic('close')}</button></header><div class="mb">${body}</div><footer><div>${left}</div><div>${right}</div></footer></div></div>`;
+const fg = (id,label,val,{help='',err=''}={}) => `<div class="fg"><label for="${id}">${label}</label><input class="in ${err?'bad':''}" id="${id}" value="${esc(val)}">${err?`<div class="err">${esc(err)}</div>`:''}${help?`<div class="help">${help}</div>`:''}</div>`;
+const cancel = `<button class="btn" data-act="close">Cancel</button>`;
+const sw = (on,act,s,label) => `<button class="sw" role="switch" aria-checked="${on}" aria-label="${esc(label)}" data-act="${act}" data-s="${s}"></button>`;
+
+function modal(){
+  const m = S.modal; if(!m) return '';
+  const e = S.errs;
+  if(m.t==='langs') return shell('Languages on this guide',
+    `<p>Base is English, the language this guide was created in. Each language you turn on creates a variant: an unpublished copy of the base.</p>
+    ${S.langs.filter(l=>S.acct[l.slug]||S.variants.some(v=>v.slug===l.slug)).map(l=>`<div class="mr"><span>${esc(l.name)} (${esc(l.code)})</span>${sw(S.variants.some(v=>v.slug===l.slug),'lang',l.slug,l.name)}</div>`).join('')}
+    ${S.variants.filter(v=>v.adhoc).map(v=>`<div class="mr"><span>${esc(v.name)} (${esc(v.code)})</span>${sw(true,'lang',v.slug,v.name)}</div>`).join('')}`,
+    S.isAdmin?`<button class="btn" data-act="modal" data-m="adhoc">Add a variant</button>`:'', `<button class="btn primary" data-act="close">Done</button>`);
+  if(m.t==='adhoc') return shell('Add a variant',
+    `<p>Create a one-off variant for this guide only. It starts as an unpublished copy of the base.</p>${fg('f-name','Display name',m.v.name,{err:e.name})}${fg('f-code','Code',m.v.code,{help:'For example gsw-CH. Can’t be changed later.',err:e.code})}${fg('f-slug','URL slug',m.v.slug,{help:'For example gsw. Can’t be changed later.',err:e.slug})}`,
+    cancel, `<button class="btn primary" data-act="adhoc">Add variant</button>`);
+  if(m.t==='rmvar') return shell(`Remove ${m.name} from this guide?`,
+    `<p>The ${esc(m.name)} variant of this guide is deleted, including its translated text. Published ${esc(m.name)} pages go offline.</p>`,
+    cancel, `<button class="btn primary" data-act="rmvar" data-s="${m.s}">Remove ${esc(m.name)}</button>`);
+  if(m.t==='reset') return shell(`Reset ${vName(S.cur)} to English?`,
+    `<p>This page’s ${esc(vName(S.cur))} text is replaced with the current English text. This can’t be undone.</p>`,
+    cancel, `<button class="btn primary" data-act="reset-page">Reset page</button>`);
+  if(m.t==='editlang'){ const l=S.langs.find(x=>x.slug===m.s)||{}; const ro=(lab,v,h)=>`<div class="fg"><label>${lab}</label><input class="in" value="${esc(v)}" disabled aria-readonly="true"><div class="help">${h}</div></div>`;
+    return shell('Edit language', `${fg('f-name','Display name',m.v.name,{err:e.name})}${ro('Code',l.code,'Can’t be changed after creation.')}${ro('URL slug',l.slug,'Can’t be changed after creation.')}`, cancel, `<button class="btn primary" data-act="editlang" data-s="${m.s}">Save</button>`); }
+  if(m.t==='dellang'){ const l=S.langs.find(x=>x.slug===m.s)||{};
+    return shell(`Delete ${l.name}?`, `<p>${esc(l.name)} (${esc(l.code)}) is removed from the account list and can no longer be turned on for a guide. Variants already on guides stay until an editor removes them.</p>`, cancel, `<button class="btn primary danger" data-act="dellang" data-s="${m.s}">Delete ${esc(l.name)}</button>`); }
+  if(m.t==='addlang') return shell('Add language', `${fg('f-name','Display name',m.v.name,{err:e.name})}${fg('f-code','Code',m.v.code,{help:'For example pt-BR. Can’t be changed later.',err:e.code})}${fg('f-slug','URL slug',m.v.slug,{help:'For example pt. Can’t be changed later.',err:e.slug})}`,
+    cancel, `<button class="btn primary" data-act="addlang">Add language</button>`);
+  return '';
+}
+
+/* ---------- render & events ---------- */
+function render(){
+  protoBar();
+  const keep = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
+  if(!S.isAdmin && S.view==='overview') S.view='editor';
+  syncUrl();
+  $('#app').innerHTML = S.view==='viewer'?viewer():S.view==='overview'?overview():editor();
+  $('#modal').innerHTML = modal();
+  const f=$('#modal input.in'); if(f && S.modal && !S._focused){f.focus();S._focused=1}
+  if(!S.modal) S._focused=0;
+}
+const val = id => ($('#'+id)||{}).value?.trim() ?? '';
+function validate(v){
+  const er={}; if(!v.name) er.name='Enter a name.'; if(!v.code) er.code='Enter a code.'; if(!v.slug) er.slug='Enter a slug.';
+  const lc=x=>x.toLowerCase();
+  if(v.code && [...S.langs,...S.variants].some(l=>lc(l.code)===lc(v.code))) er.code=`“${v.code}” is already used by another language.`;
+  if(v.slug && [...S.langs,...S.variants].some(l=>lc(l.slug)===lc(v.slug))) er.slug=`“${v.slug}” is already used. Slugs must be unique.`;
+  if(v.slug && !/^[a-z0-9-]+$/i.test(v.slug)) er.slug='Use letters, numbers and hyphens only.';
+  return er;
+}
+const readForm = () => ({name:val('f-name'),code:val('f-code'),slug:val('f-slug')});
+
+document.addEventListener('click', ev=>{
+  const t = ev.target.closest('[data-act]');
+  if(!t){ if(S.menu){S.menu=null;render();} return; }
+  const a=t.dataset.act;
+  if(a==='scrim'){ if(ev.target!==t) return; S.modal=null; S.errs={}; return render(); }
+  if(a==='menu'){ S.menu = S.menu===t.dataset.m?null:t.dataset.m; ev.stopPropagation(); return render(); }
+  S.menu=null;
+  const A = {
+    view(){S.view=t.dataset.v; S.modal=null},
+    reset(){S=seed(); try{localStorage.removeItem(KEY)}catch(e){} }, admin(){S.isAdmin=t.checked},
+    nolang(){ S=seed(); S.variants=[]; S.pub={}; S.content={base:S.content.base}; },
+    urlfr(){ S.view='viewer'; S.modal=null; S.vPage='p1'; S.vLang='fr'; },
+    acct(){ S.view='overview'; S.modal=null; },
+    page(){S.page=t.dataset.id; if(S.hint==='variant')S.hint=null},
+    cur(){ S.cur=t.dataset.s; S.hint = S.cur==='base'?null:'variant' },
+    insp(){S.insp=t.dataset.v},
+    vpage(){S.vPage=t.dataset.id}, vlang(){S.vLang=t.dataset.s},
+    toast(){toast(t.dataset.m)},
+    addpage(){ const n=S.pages.length+1, id='p'+Date.now(); const title = S.pages.some(p=>p.title==='Typography')?'Untitled page':'Typography';
+      S.pages.push({id,title,slug:title.toLowerCase().replace(/\s+/g,'-')});
+      const blank={h:title,t:''}; S.content.base[id]=clone(blank); S.variants.forEach(v=>{S.content[v.slug][id]=clone(blank);S.pub[v.slug]=S.pub[v.slug]||{}}); S.page=id; S.hint='structure';
+      toast(S.variants.length?'Page added to the base and to every variant, unpublished.':'Page added.') },
+    pub(){ S.pub[S.cur]=S.pub[S.cur]||{}; const n=!S.pub[S.cur][S.page]; S.pub[S.cur][S.page]=n; toast(`${vName(S.cur)} page ${n?'published':'unpublished'}. Other pages and languages are unchanged.`) },
+    modal(){ const m=t.dataset.m; S.errs={}; S._focused=0;
+      S.modal = m==='rmvar'?{t:m,s:t.dataset.s,name:vName(t.dataset.s)} : (m==='editlang'||m==='dellang')?{t:m,s:t.dataset.s,v:{name:(S.langs.find(x=>x.slug===t.dataset.s)||{}).name||''}} : {t:m,v:{name:'',code:'',slug:''}} },
+    close(){S.modal=null;S.errs={}},
+    lang(){ const s=t.dataset.s, ex=S.variants.find(v=>v.slug===s);
+      if(ex){ S.modal={t:'rmvar',s,name:ex.name} } else { const l=S.langs.find(x=>x.slug===s);
+        S.variants.push({slug:s,name:l.name,code:l.code,adhoc:false}); S.content[s]=clone(S.content.base); S.pub[s]={};
+        toast(`${l.name} variant created as an unpublished copy of the base.`); S.modal={t:'langs'} } },
+    rmvar(){ const s=t.dataset.s; S.variants=S.variants.filter(v=>v.slug!==s); delete S.content[s]; delete S.pub[s]; if(S.cur===s){S.cur='base';S.hint=null} if(S.vLang===s)S.vLang='base'; S.modal=null; toast('Variant removed. English and other languages are unchanged.') },
+    'reset-page'(){ S.content[S.cur][S.page]=clone(S.content.base[S.page]); S.modal=null; toast('Page reset to the English text.') },
+    adhoc(){ const v=readForm(); S.modal.v=v; const er=validate(v); if(Object.keys(er).length){S.errs=er;return} S.errs={};
+      S.variants.push({slug:v.slug,name:v.name,code:v.code,adhoc:true}); S.content[v.slug]=clone(S.content.base); S.pub[v.slug]={}; S.cur=v.slug; S.modal=null;
+      toast(`${v.name} added to this guide only, as an unpublished copy of the base.`) },
+    togglesettings(){ S.inspOpen=!S.inspOpen },
+    acctsw(){ const s=t.dataset.s; S.acct[s]=!S.acct[s]; const l=S.langs.find(x=>x.slug===s);
+      toast(S.acct[s] ? `${l.name} is available to every guide.` : `${l.name} turned off. Existing ${l.name} variants stay until an editor removes them.`) },
+    editlang(){ const n=val('f-name'); S.modal.v={name:n}; if(!n){S.errs={name:'Enter a name.'};return} S.errs={}; const l=S.langs.find(x=>x.slug===S.modal.s); const old=l.name; l.name=n; S.variants.forEach(v=>{if(v.slug===l.slug)v.name=n}); S.modal=null; toast(`${old} renamed to ${n}. Code and slug are unchanged.`) },
+    dellang(){ const l=S.langs.find(x=>x.slug===S.modal.s); S.langs=S.langs.filter(x=>x.slug!==l.slug); delete S.acct[l.slug]; S.modal=null; toast(`${l.name} deleted from the account list.`) },
+    addlang(){ if(S.modal.t!=='addlang'){S.modal={t:'addlang',v:{name:'',code:'',slug:''}};return}
+      const v=readForm(); S.modal.v=v; const er=validate(v); if(Object.keys(er).length){S.errs=er;return} S.langs.push(v); S.acct[v.slug]=true; S.modal=null;S.errs={}; toast(`${v.name} added to the account list.`) }
+  };
+  if(A[a]){ if(a==='addlang') S.errs={}; A[a](); if(['acctsw','addlang','editlang','dellang'].includes(a)) saveAcct(); render(); }
+});
+document.addEventListener('input', ev=>{
+  const el=ev.target; if(!el.matches('.ed[data-k]')) return;
+  S.content[S.cur][S.page][el.dataset.k]=el.innerText.replace(/\n+$/,'');
+  if(S.hint==='structure'){ S.hint=null; const h=document.querySelector('.hint'); if(h) h.remove(); }
+});
+document.addEventListener('keydown', ev=>{ if(ev.key==='Escape'){ if(S.modal||S.menu){S.modal=null;S.menu=null;S.errs={};render();} } });
+render();
+</script>
+</body>
+</html>
