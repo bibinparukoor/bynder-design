@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card widget controls – prototype (DEIMOS-8931)</title>
+<style>
+  :root{
+    --primary:#126DFE; --primary-hover:#0F5CD9;
+    --text:#212C40; --text-muted:#4F5867; --text-subtle:#697783;
+    --border:#D5D7DA; --border-light:#E8E9EB; --surface:#fff; --canvas:#F3F3F4; --surface-subtle:#F8F8F9; --hover:#EDEEF0;
+    --nav:#031028; --warn:#B54708; --radius:6px;
+    --font:"Inter","Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);font-size:14px;color:var(--text);background:var(--canvas);height:100vh;display:flex;flex-direction:column}
+  button,input,select{font:inherit;color:inherit}
+  /* top bar */
+  .topbar{background:var(--surface);border-bottom:1px solid var(--border-light);height:56px;display:flex;align-items:center;padding:0 20px;gap:24px;flex:none}
+  .logo{font-weight:700;color:var(--primary);font-size:18px;letter-spacing:-.2px}
+  .seg{display:flex;background:var(--canvas);border-radius:8px;padding:3px;gap:2px}
+  .seg button{border:0;background:transparent;padding:6px 14px;border-radius:6px;cursor:pointer;color:var(--text-muted)}
+  .seg button[aria-pressed="true"]{background:#fff;color:var(--text);box-shadow:0 1px 2px rgba(3,16,40,.15)}
+  .topbar .note{margin-left:auto;color:var(--text-subtle);font-size:12px}
+  /* layout */
+  .app{flex:1;display:flex;min-height:0}
+  .stage{flex:1;overflow:auto;padding:32px 40px}
+  .guide{max-width:760px}
+  .guide h1{font-size:24px;margin:0 0 8px;color:#334E5C}
+  .guide p{margin:0 0 24px;color:#334E5C}
+  .widget{border:2px solid var(--primary);padding:24px;min-height:200px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;background:#fff}
+  .widget[data-align="center"]{justify-content:center}
+  .widget[data-align="right"]{justify-content:flex-end}
+  .card{cursor:pointer;position:relative;outline:none;flex:none}
+  .card .img{background:#D5D7DA;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#697783;overflow:hidden;transition:outline-color .1s}
+  .card .img svg{width:36px;height:36px;opacity:.7}
+  .card .t{margin-top:8px;font-size:16px;color:#334E5C}
+  .card .d{font-size:14px;color:var(--text-muted)}
+  .card[aria-selected="true"] .img{outline:3px solid var(--primary);outline-offset:2px}
+  .card:hover .img{filter:brightness(.97)}
+  .badge{position:absolute;top:8px;left:8px;background:#fff;border-radius:4px;font-size:11px;padding:2px 6px;color:var(--text-muted);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .hd{position:absolute;background:#fff;border:2px solid var(--primary);border-radius:3px;z-index:2;touch-action:none}
+  .hd.r{width:10px;height:28px;cursor:ew-resize}
+  .hd.b{width:28px;height:10px;cursor:ns-resize}
+  .hd.rb{width:12px;height:12px;cursor:nwse-resize}
+  .hd:hover,.hd.on{background:var(--primary)}
+  #dragLabel{position:fixed;z-index:10;background:var(--nav);color:#fff;font-size:12px;padding:4px 8px;border-radius:4px;pointer-events:none;white-space:nowrap}
+  /* inspector */
+  .inspector{width:336px;flex:none;background:#fff;border-left:1px solid var(--border-light);display:flex;flex-direction:column;min-height:0}
+  .insp-scroll{flex:1;overflow:auto}
+  .tabs{margin:16px 24px;display:flex;background:var(--canvas);border-radius:8px;padding:3px}
+  .tabs span{flex:1;text-align:center;padding:6px;border-radius:6px;color:var(--text-muted)}
+  .tabs span.on{background:#fff;color:var(--text);box-shadow:0 1px 2px rgba(3,16,40,.15)}
+  .sec{padding:16px 24px;border-top:1px solid var(--border-light)}
+  .sec-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .ico{width:40px;height:40px;border-radius:8px;background:var(--canvas);display:flex;align-items:center;justify-content:center;flex:none}
+  .ico svg{width:18px;height:18px}
+  .sec-h .tt{font-size:14px}
+  .sec-h .st{font-size:12px;color:var(--text-muted)}
+  label.l{display:block;font-size:14px;margin:12px 0 6px}
+  .row{display:flex;gap:8px;align-items:center}
+  .in{display:flex;align-items:center;border:1px solid var(--border);border-radius:var(--radius);background:#fff;height:40px;padding:0 10px;gap:6px;flex:1;min-width:0}
+  .in:focus-within{border-color:var(--primary);box-shadow:0 0 0 2px rgba(18,109,254,.2)}
+  .in input{border:0;outline:0;width:100%;min-width:0;background:transparent;text-align:left}
+  .in .p{color:var(--text-subtle)} .in .s{color:var(--text-subtle)}
+  .in.ro{background:var(--canvas)}
+  select{width:100%;height:40px;border:1px solid var(--border);border-radius:var(--radius);padding:0 10px;background:var(--canvas);cursor:pointer}
+  select:focus{outline:2px solid rgba(18,109,254,.4)}
+  .iconbtn{width:40px;height:40px;border:0;border-radius:var(--radius);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
+  .iconbtn:hover{background:var(--hover)}
+  .iconbtn[aria-pressed="true"]{background:var(--canvas)}
+  .btn{width:100%;height:40px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-subtle);cursor:pointer;margin-top:12px}
+  .btn:hover{background:var(--hover)}
+  .btn[hidden]{display:none}
+  .help{font-size:12px;color:var(--text-muted);margin-top:6px}
+  .help.msg{color:var(--warn)}
+  .align{display:flex;gap:4px}
+  .align button{flex:1;height:40px;border:0;border-radius:var(--radius);background:transparent;cursor:pointer}
+  .align button[aria-pressed="true"]{background:var(--canvas)}
+  .fake{height:40px;border:1px solid var(--border);border-radius:var(--radius);padding:10px;color:var(--text-subtle)}
+  .foot{border-top:1px solid var(--border-light);display:flex;justify-content:space-around;padding:20px;color:var(--text-muted);flex:none}
+  [hidden]{display:none!important}
+  /* theme set page */
+  .theme{flex:1;display:flex;overflow:auto}
+  .theme .nav{width:240px;padding:24px 16px;flex:none;background:#fff;border-right:1px solid var(--border-light)}
+  .theme .nav div{padding:10px 12px;border-radius:6px;color:var(--text-muted)}
+  .theme .nav .on{background:var(--canvas);color:var(--text)}
+  .theme .form{flex:1;max-width:520px;padding:32px 40px;background:#fff}
+  .theme .prev{flex:1;padding:32px 40px}
+  .theme .prev .box{background:var(--surface-subtle);border-radius:8px;padding:32px;min-height:300px}
+  .theme h2{font-size:16px;margin:0 0 4px} .theme .sub{color:var(--text-muted);margin-bottom:16px}
+  .theme hr{border:0;border-top:1px solid var(--border-light);margin:24px 0}
+  .legend{font-size:12px;color:var(--text-subtle);margin-top:16px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="logo">bynder</span>
+  <div class="seg" role="group" aria-label="View">
+    <button id="vEditor" aria-pressed="true">Guide editor (Creator)</button>
+    <button id="vTheme" aria-pressed="false">Theme set (Manager)</button>
+  </div>
+  <span class="note">DEIMOS-8931 · Added controls for Card widgets · prototype, px only</span>
+</div>
+
+<!-- Editor -->
+<div class="app" id="editor">
+  <div class="stage">
+    <div class="guide">
+      <h1>Featured stories</h1>
+      <p>Cards link to the stories, campaigns and partner pages your team uses most.</p>
+      <div class="widget" id="widget" data-align="center"></div>
+      <div class="legend">Click a card to select it. Title, description and image are per card. Size, ratio and alignment apply to the whole widget. Drag the handles on the selected card to resize every card (Shift flips the proportion lock).
+        <br><label><input type="checkbox" id="legacy" checked> Demo: this widget was created before this release</label></div>
+    </div>
+  </div>
+  <aside class="inspector" aria-label="Card inspector">
+    <div class="insp-scroll">
+      <div class="tabs"><span>Section</span><span>Column</span><span class="on">Widget</span></div>
+      <div class="sec" style="border-top:0;padding-top:0">
+        <div class="sec-h" style="margin-bottom:0">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="#212C40"><rect x="4" y="4" width="16" height="9" rx="2"/><rect x="4" y="15" width="12" height="2"/><rect x="4" y="19" width="8" height="2"/></svg></div>
+          <div><div class="tt">Card</div><div class="st" id="hdrSub">Aspect ratio 16:10</div></div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-h"><div class="ico"><svg viewBox="0 0 24 24" fill="#212C40"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></div><div class="tt">Customize</div></div>
+        <div class="help" style="margin:-4px 0 8px">Only for the selected card</div>
+        <div class="in"><input id="cTitle" placeholder="Title" aria-label="Card title"></div><div style="height:12px"></div>
+        <div class="in" style="height:64px;align-items:flex-start;padding-top:10px"><input id="cDesc" placeholder="Description" aria-label="Card description"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-h"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#212C40" stroke-width="2"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg></div><div class="tt">Custom link</div></div>
+        <div class="fake">https://example.com</div>
+      </div>
+
+      <div class="sec" id="widgetSettings">
+        <div class="sec-h"><div class="ico"><svg viewBox="0 0 24 24" fill="#212C40"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/><path d="M17 2l4 4-4 4-4-4z"/></svg></div>
+          <div><div class="tt">Widget settings</div><div class="st">Applies to all cards</div></div></div>
+
+        <label class="l" style="margin-top:0">Size</label>
+        <div class="row">
+          <div class="in"><span class="p">W</span><input id="w" inputmode="numeric" aria-label="Width in pixels"><span class="s">px</span></div>
+          <button class="iconbtn" id="lock" aria-pressed="true" aria-label="Lock proportions" title="Lock proportions">
+            <svg id="lockIco" width="18" height="18" viewBox="0 0 24 24" fill="#212C40"><path d="M18 8h-1V6a5 5 0 00-10 0v2H6a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V10a2 2 0 00-2-2zM9 6a3 3 0 016 0v2H9z"/></svg>
+          </button>
+          <div class="in"><span class="p">H</span><input id="h" inputmode="numeric" aria-label="Height in pixels" placeholder="Auto"><span class="s">px</span></div>
+        </div>
+        <div class="help msg" id="limitMsg" hidden></div>
+
+        <label class="l" for="ratio">Aspect ratio</label>
+        <select id="ratio">
+          <option value="16:10">16:10</option>
+          <option value="1:1">1:1</option>
+          <option value="4:5">4:5 (vertical)</option>
+          <option value="3:4">3:4 (vertical)</option>
+          <option value="custom">Custom</option>
+        </select>
+        <div class="help" id="ratioHelp" hidden></div>
+
+        <div id="customWrap" hidden>
+          <label class="l">Custom ratio</label>
+          <div class="row">
+            <div class="in"><span class="p">W</span><input id="cw" inputmode="numeric" aria-label="Ratio width"></div>
+            <span style="width:40px;text-align:center">:</span>
+            <div class="in"><span class="p">H</span><input id="ch" inputmode="numeric" aria-label="Ratio height"></div>
+          </div>
+        </div>
+
+        <button class="btn" id="resetRatio">Reset ratio</button>
+        <button class="btn" id="revert" hidden>Revert to theme set default</button>
+
+        <label class="l">Alignment</label>
+        <div class="align" id="align">
+          <button data-a="left" aria-label="Align left">⇤</button>
+          <button data-a="center" aria-pressed="true" aria-label="Align centre">⇹</button>
+          <button data-a="right" aria-label="Align right">⇥</button>
+        </div>
+      </div>
+    </div>
+    <div class="foot"><span>+</span><span>–</span><span>⧉</span><span>🗑</span></div>
+  </aside>
+</div>
+
+<!-- Theme set -->
+<div class="theme" id="theme" hidden>
+  <div class="nav"><div>Colors</div><div>Typography</div><div>Look and feel</div><div style="padding-left:28px">Guides</div><div style="padding-left:28px">Pages</div><div style="padding-left:28px">Widgets</div><div class="on" style="padding-left:44px">Card</div><div style="padding-left:44px">Button</div></div>
+  <div class="form">
+    <h2>Card</h2><div class="sub">Bynder Theme</div>
+    <hr style="margin-top:0">
+    <h2>Dimensions</h2>
+    <div class="sub">Defaults for Card widgets. Leave a field unset to keep the built-in value.</div>
+    <label class="l" for="tRatio">Aspect ratio</label>
+    <select id="tRatio">
+      <option value="">Not set</option>
+      <option value="16:10">16:10</option><option value="1:1">1:1</option><option value="4:5">4:5 (vertical)</option><option value="3:4">3:4 (vertical)</option>
+    </select>
+    <div class="row" style="margin-top:12px">
+      <div style="flex:1"><label class="l" style="margin-top:0">Width</label><div class="in"><input id="tW" inputmode="numeric" placeholder="Auto" aria-label="Default width"><span class="s">px</span></div></div>
+      <div style="flex:1"><label class="l" style="margin-top:0">Height</label><div class="in"><input id="tH" inputmode="numeric" placeholder="Auto" aria-label="Default height"><span class="s">px</span></div></div>
+    </div>
+    <div class="legend">Widgets use these defaults unless the Creator sets a value on the widget. Switch to the guide editor to see the inspector say so.</div>
+  </div>
+  <div class="prev"><div class="box" id="tPrev"></div></div>
+</div>
+
+<script>
+const ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5z"/></svg>';
+const BASE = {ratio:'16:10', w:248};                 // what existing cards look like today
+const MIN = 80, MAX = 699;                           // px; MAX = column width inside the widget
+const theme = {ratio:'', w:'', h:''};                // Manager defaults ('' = unset)
+const widgetState = {legacy:true, o:{}};            // size, ratio and alignment live on the widget, shared by all cards
+const cards = [                                       // only title, description and image are per card
+  {id:1, title:'Brand guidelines', desc:'Logos, colours and type'},
+  {id:2, title:'Campaign hub', desc:'Everything for spring launch'},
+  {id:3, title:'Partner portal', desc:'Resources for resellers'},
+];
+let sel = 1, lock = true, align = 'center';
+const $ = id => document.getElementById(id);
+const num = r => { const [a,b] = r.split(':').map(Number); return a/b; };
+const ratioStr = (a,b) => `${a}:${b}`;
+
+// effective values: card override > theme default > built-in
+function eff(){
+  const o = widgetState.o;
+  // existing widgets ignore theme defaults until a Creator edits them
+  const t = (widgetState.legacy && !Object.keys(o).length) ? {ratio:'', w:'', h:''} : theme;
+  const ratio = o.ratio ?? (t.ratio || BASE.ratio);
+  const w = o.w ?? (t.w ? +t.w : BASE.w);
+  let h = o.h ?? (t.h ? +t.h : null);
+  const src = k => o[k]!=null ? 'card' : (t[k] ? 'theme' : 'base');
+  const r = ratio.startsWith('c:') ? ratio.slice(2) : ratio;
+  const hAuto = h==null;
+  if (hAuto) h = Math.round(w / num(r));
+  return {ratio, r, w, h, hAuto, src:{ratio:src('ratio'), w:src('w'), h:src('h')}};
+}
+function ratioLabel(e){ return e.ratio.startsWith('c:') ? 'Custom ('+e.r+')' : e.ratio; }
+
+function renderCards(host, list, interactive, forceE){
+  host.innerHTML = '';
+  list.forEach(c => {
+    const e = forceE || eff();
+    const d = document.createElement('div');
+    d.className = 'card'; d.tabIndex = 0; d.setAttribute('role','option');
+    d.setAttribute('aria-selected', interactive && c.id===sel ? 'true':'false');
+    d.style.width = e.w+'px';
+    d.innerHTML = `<div class="img" style="height:${e.h}px">${ICON}</div><div class="t"></div><div class="d"></div>`;
+    d.querySelector('.t').textContent = c.title; d.querySelector('.d').textContent = c.desc;
+    if (interactive){ d.onclick = () => { sel = c.id; renderAll(); }; d.onkeydown = ev => { if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();d.click();} }; }
+    host.appendChild(d);
+    if (interactive && c.id===sel){
+      [['r',e.w-5,e.h/2-14],['b',e.w/2-14,e.h-5],['rb',e.w-6,e.h-6]].forEach(([m,x,y])=>{
+        const hd=document.createElement('div'); hd.className='hd '+m; hd.style.left=x+'px'; hd.style.top=y+'px';
+        hd.setAttribute('aria-hidden','true'); hd.addEventListener('pointerdown', ev=>startDrag(ev,m,hd)); d.appendChild(hd);
+      });
+    }
+  });
+}
+
+function renderInspector(){
+  const c = cards.find(x=>x.id===sel), e = eff(), W = widgetState;
+  if (document.activeElement!==$('cTitle')) $('cTitle').value = c.title;
+  if (document.activeElement!==$('cDesc')) $('cDesc').value = c.desc;
+  $('hdrSub').textContent = 'Aspect ratio ' + ratioLabel(e);
+  if (document.activeElement!==$('w')) $('w').value = e.w;
+  if (document.activeElement!==$('h')) $('h').value = e.hAuto ? '' : e.h;
+  $('h').placeholder = e.hAuto ? String(e.h) : 'Auto';
+  const isCustom = e.ratio.startsWith('c:');
+  $('ratio').value = isCustom ? 'custom' : e.ratio;
+  $('customWrap').hidden = !isCustom;
+  if (isCustom){ const [a,b] = e.r.split(':'); if(document.activeElement!==$('cw')) $('cw').value=a; if(document.activeElement!==$('ch')) $('ch').value=b; }
+  $('lock').setAttribute('aria-pressed', lock);
+  $('lockIco').innerHTML = lock ? '<path d="M18 8h-1V6a5 5 0 00-10 0v2H6a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V10a2 2 0 00-2-2zM9 6a3 3 0 016 0v2H9z"/>'
+                                : '<path d="M18 8h-1V6a5 5 0 00-9.9-1l1.9.4A3 3 0 0115 6v2H6a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V10a2 2 0 00-2-2z"/>';
+  // helper text
+  const parts = [];
+  if (W.legacy && !Object.keys(W.o).length) parts.push('Existing widget: keeps 16:10 until you edit it.');
+  if (e.src.ratio==='theme') parts.push('Aspect ratio: default from theme set.');
+  if (e.src.w==='theme') parts.push('Width: default from theme set.');
+  if (e.src.h==='theme') parts.push('Height: default from theme set.');
+  $('ratioHelp').hidden = !parts.length; $('ratioHelp').innerHTML = parts.join('<br>');
+  const hasOverrideWithDefault = ['ratio','w','h'].some(k => W.o[k]!=null && theme[k]);
+  $('revert').hidden = !hasOverrideWithDefault;
+  $('resetRatio').disabled = false;
+  document.querySelectorAll('#align button').forEach(b => b.setAttribute('aria-pressed', b.dataset.a===align));
+  $('widget').dataset.align = align;
+}
+
+function renderTheme(){
+  const box = $('tPrev'); box.innerHTML = '';
+  const t = theme, r = t.ratio||BASE.ratio, w = t.w?+t.w:BASE.w, h = t.h?+t.h:Math.round(w/num(r));
+  renderCards(box, [{title:'Card title', desc:'Card description'}], false, {w,h});
+}
+function renderAll(){ renderCards($('widget'), cards, true); renderInspector(); renderTheme(); }
+
+// --- edits ---
+function startDrag(ev, mode, hd){
+  ev.preventDefault(); ev.stopPropagation(); hd.classList.add('on');
+  const W = widgetState, e0 = eff(), x0 = ev.clientX, y0 = ev.clientY;
+  const lab = document.createElement('div'); lab.id='dragLabel'; document.body.appendChild(lab);
+  function move(m){
+    const keep = lock !== m.shiftKey;                         // Shift flips the lock while dragging
+    let w = e0.w, h = e0.h, msg = '';
+    if (mode.includes('r')) w = e0.w + (m.clientX - x0);
+    if (mode.includes('b')) h = e0.h + (m.clientY - y0);
+    const cw = clamp(Math.round(w)), ch = clamp(Math.round(h));
+    if (cw!==Math.round(w)) msg = Math.round(w)>MAX ? `Width limited to the column width (${MAX} px).` : `Minimum width is ${MIN} px.`;
+    if (mode==='r'){ W.o.w = cw; if (W.o.h!=null || !keep) { if (keep) W.o.h = Math.round(cw/num(e0.r)); } if (!keep && e0.hAuto) { W.o.h = e0.h; const g=gcd(cw,e0.h); W.o.ratio='c:'+ratioStr(cw/g,e0.h/g); } }
+    else if (mode==='b'){ W.o.h = ch; const g=gcd(e0.w,ch); W.o.ratio='c:'+ratioStr(Math.round(e0.w/g),Math.round(ch/g)); }
+    else { W.o.w = cw; if (keep) { W.o.h = Math.round(cw/num(e0.r)); } else { W.o.h = ch; const g=gcd(cw,ch); W.o.ratio='c:'+ratioStr(Math.round(cw/g),Math.round(ch/g)); } }
+    if (W.o.ratio==null && !W.legacy) W.o.ratio = e0.ratio;
+    limit(msg); renderAll();
+    const e = eff(); lab.textContent = `${e.w} × ${e.h} px`; lab.style.left=(m.clientX+14)+'px'; lab.style.top=(m.clientY+14)+'px';
+    const nh = document.querySelector('.hd.'+mode); if (nh) nh.classList.add('on');
+  }
+  function up(){ window.removeEventListener('pointermove',move); window.removeEventListener('pointerup',up); lab.remove(); renderAll(); }
+  window.addEventListener('pointermove',move); window.addEventListener('pointerup',up);
+}
+const clamp = v => Math.max(MIN, Math.min(MAX, v));
+function limit(msg){ const m=$('limitMsg'); m.hidden=!msg; m.textContent=msg||''; }
+function commit(){ limit(''); renderAll(); }
+
+$('w').addEventListener('change', () => {
+  const c = widgetState, e = eff();
+  let v = parseInt($('w').value,10); if (isNaN(v)) { renderAll(); return; }
+  const cl = clamp(v);
+  if (cl!==v) limit(v>MAX ? `Width limited to the column width (${MAX} px).` : `Minimum width is ${MIN} px.`); else limit('');
+  c.o.w = cl;
+  if (!e.hAuto && lock && c.o.h==null) {} // height follows via ratio
+  if (c.o.h!=null && lock) c.o.h = Math.round(cl / num(e.r));
+  if (c.o.ratio==null && !c.legacy) c.o.ratio = e.ratio;   // widget is now edited
+  renderAll();
+});
+$('h').addEventListener('change', () => {
+  const c = widgetState, e = eff();
+  const raw = $('h').value.trim();
+  if (raw===''){ delete c.o.h; commit(); return; }
+  const v = clamp(parseInt(raw,10)); if (isNaN(v)) { renderAll(); return; }
+  c.o.h = v;
+  if (!lock || true) {                               // setting the height on its own sets ratio to Custom
+    const g = gcd(e.w, v); c.o.ratio = 'c:' + ratioStr(Math.round(e.w/g), Math.round(v/g));
+  }
+  commit();
+});
+function gcd(a,b){ return b?gcd(b,a%b):a; }
+$('ratio').addEventListener('change', () => {
+  const c = widgetState, v = $('ratio').value;
+  delete c.o.h;
+  c.o.ratio = v==='custom' ? 'c:' + (eff().r) : v;
+  commit();
+});
+['cw','ch'].forEach(id => $(id).addEventListener('change', () => {
+  const a = parseInt($('cw').value,10), b = parseInt($('ch').value,10);
+  if (!(a>0 && b>0)) { renderAll(); return; }
+  const c = widgetState; delete c.o.h; c.o.ratio = 'c:'+ratioStr(a,b); commit();
+}));
+$('lock').onclick = () => { lock = !lock; renderInspector(); };
+$('resetRatio').onclick = () => { const c = widgetState; delete c.o.ratio; delete c.o.h; commit(); };
+$('revert').onclick = () => { const c = widgetState; delete c.o.ratio; delete c.o.w; delete c.o.h; commit(); };
+document.querySelectorAll('#align button').forEach(b => b.onclick = () => { align = b.dataset.a; renderInspector(); });
+
+// per-card fields
+$('cTitle').addEventListener('input', () => { cards.find(x=>x.id===sel).title = $('cTitle').value; renderCards($('widget'), cards, true); });
+$('cDesc').addEventListener('input', () => { cards.find(x=>x.id===sel).desc = $('cDesc').value; renderCards($('widget'), cards, true); });
+$('legacy').addEventListener('change', () => { widgetState.legacy = $('legacy').checked; renderAll(); });
+// theme set
+$('tRatio').addEventListener('change', () => { theme.ratio = $('tRatio').value; renderAll(); });
+$('tW').addEventListener('change', () => { const v=parseInt($('tW').value,10); theme.w = isNaN(v)?'':clamp(v); $('tW').value=theme.w; renderAll(); });
+$('tH').addEventListener('change', () => { const v=parseInt($('tH').value,10); theme.h = isNaN(v)?'':clamp(v); $('tH').value=theme.h; renderAll(); });
+
+// view switch
+function view(v){ $('editor').hidden = v!=='editor'; $('theme').hidden = v!=='theme';
+  $('vEditor').setAttribute('aria-pressed', v==='editor'); $('vTheme').setAttribute('aria-pressed', v==='theme'); }
+$('vEditor').onclick = () => view('editor'); $('vTheme').onclick = () => view('theme');
+renderAll();
+</script>
+</body>
+</html>
